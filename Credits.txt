@@ -1,0 +1,8 @@
+MagicEFI Plus · independent SwiftUI project inspired by MagicEFI by plvxt.
+No original MagicEFI code or artwork is included.
+Tahoe Drive Icons Pack — KGP (kgp-macPro), design, production and refinement.
+https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack
+APFS-blue.png, HFSPlus-silver.png, NTFS-blue.png, Windows-11-blue.png, exFAT-orange.png, macOS-green.png, macOS-teal.png, EFI-blue.png, EFI-silver.png and EFI-green.png, unmodified.
+Creative Commons Attribution-NonCommercial 4.0 International
+https://creativecommons.org/licenses/by-nc/4.0/
+The icon license is separate from the application code.
