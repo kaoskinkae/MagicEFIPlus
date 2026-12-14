@@ -1,56 +1,35 @@
 # MagicEFI Plus · BETA BETA BETA
 
-[**Descargar la aplicación universal · Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.6.2-beta/MagicEFIPlus-0.6.2-beta-Universal.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.6.2-beta)
+[**Download MagicEFI Plus 0.6.2 beta for macOS**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.6.2-beta/MagicEFIPlus-0.6.2-beta-Universal.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.6.2-beta)
 
-Utilidad de barra de menús para macOS 13.5 o posterior. Abre la aplicación y pulsa la mantarraya para ver las particiones EFI. El engranaje permite mostrar los créditos al iniciar.
+A SwiftUI menu bar utility for macOS 13.5 and later. The universal build includes Intel and Apple Silicon code. Unzip the app, launch it and click the manta ray in the menu bar. Click the gear to open Settings.
 
-A native SwiftUI menu bar utility for Intel and Apple Silicon. Click the manta ray to list EFI partitions, open mounted volumes in Finder and check for OpenCore. The interface is in Spanish.
+## Show drive details
 
-## Descripciones opcionales · Optional drive details
+**On by default.** Each row shows the drive model, EFI identifier, mount status and available operating system or filesystem details. The app uses artwork from KGP’s Tahoe Drive Icons Pack.
 
-En **Ajustes → Mostrar descripción de los discos**, elige entre dos vistas. La aplicación recuerda tu elección.
+**Switch it off for a faster scan.** Compact mode skips OS and filesystem checks, keeps OpenCore detection and reuses saved drive icons. New drives may show a generic EFI icon until you enable details. Turn details back on to refresh the icons and identify the active macOS volume. The app remembers your choice.
 
-- **Activado de forma predeterminada**. Consulta el sistema y el formato de los volúmenes accesibles. Muestra una línea adicional con el resultado.
-- **Desactivado**. Omite esas consultas y compacta cada fila. Conserva el modelo, el identificador EFI, el estado de montaje y la detección de OpenCore. Reutiliza el icono guardado o muestra uno genérico si todavía no lo conoce. Vuelve a activar la opción para actualizar los iconos y comprobar el sistema activo.
+One local scan of five physical drives took 3.50 seconds with details and 2.13 seconds without. Results vary by hardware. All screenshots below use sample drives.
 
-En una prueba local con cinco discos, la lectura tardó 3,50 s con descripciones y 2,13 s sin ellas. Los tiempos dependen del equipo.
-
-Turn off **Mostrar descripción de los discos** in Settings to skip OS and filesystem checks. Compact rows reuse cached drive artwork when available. Turn it back on to refresh system details.
-
-| Descripción activada · Details on | Modo rápido · Details off |
+| Details on | Compact mode |
 | --- | --- |
-| ![Ajustes con descripción](Capturas/settings-dark.png) | ![Ajustes sin descripción](Capturas/fast-settings-dark.png) |
-| ![Lista detallada](Capturas/disks-dark.png) | ![Lista compacta](Capturas/compact-dark.png) |
+| ![Settings with drive details enabled](Screenshots/settings-dark.png) | ![Settings with drive details disabled](Screenshots/fast-settings-dark.png) |
+| ![Detailed drive list](Screenshots/disks-dark.png) | ![Compact drive list](Screenshots/compact-dark.png) |
+| ![Settings in light mode](Screenshots/settings-light.png) | ![Compact settings in light mode](Screenshots/fast-settings-light.png) |
+| ![Drive details in light mode](Screenshots/disks-light.png) | ![Compact list in light mode](Screenshots/compact-light.png) |
 
-## Discos · Drives
+## About and credits
 
-| Claro · Light | Oscuro · Dark |
+Enable **Show credits at launch** for a four-second introduction when you first open the panel. Credits remain available in Settings.
+
+| Light | Dark |
 | --- | --- |
-| ![Discos en modo claro](Capturas/disks-light.png) | ![Discos en modo oscuro](Capturas/disks-dark.png) |
+| ![Credits in light mode](Screenshots/credits-light.png) | ![Credits in dark mode](Screenshots/credits-dark.png) |
 
-## Ajustes · Settings
+## Testing notes
 
-| Claro · Light | Oscuro · Dark |
-| --- | --- |
-| ![Ajustes en modo claro](Capturas/settings-light.png) | ![Ajustes en modo oscuro](Capturas/settings-dark.png) |
-
-## Modo rápido · Compact view
-
-| Ajustes · Settings | Discos · Drives |
-| --- | --- |
-| ![Modo rápido](Capturas/fast-settings-light.png) | ![Lista compacta](Capturas/compact-light.png) |
-
-## Créditos · Credits
-
-| Claro · Light | Oscuro · Dark |
-| --- | --- |
-| ![Créditos en modo claro](Capturas/credits-light.png) | ![Créditos en modo oscuro](Capturas/credits-dark.png) |
-
-Capturas de la interfaz con datos de ejemplo. Screenshots use sample drives.
-
-## Testing
-
-Intel disk enumeration has been tested. Testing on Apple Silicon and mount/unmount validation are pending. The app is ad hoc signed and not notarized. Start with the drive list. Mounting or unmounting requires administrator approval. Back up your EFI before making any changes.
+Intel disk enumeration has been tested. Testing on Apple Silicon hardware and mount/unmount validation are pending. The app is ad hoc signed and not notarized. Start with the drive list. Mounting or unmounting requires administrator approval. Back up your EFI before making changes.
 
 OpenCore means that EFI/OC/OpenCore.efi was detected or previously seen on that partition. It does not identify the active bootloader. OS and filesystem labels are indicative and may reflect only one partition per physical disk.
 
