@@ -1,4 +1,6 @@
-MagicEFI Plus · independent SwiftUI project inspired by MagicEFI by plvxt.
+MagicEFI Plus creator: kaoskinkae. Independent SwiftUI application.
+Original MagicEFI creator: plvxt.
+Drive icons: KGP (kgp-macPro).
 No original MagicEFI code or artwork is included.
 Tahoe Drive Icons Pack — KGP (kgp-macPro), design, production and refinement.
 https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack

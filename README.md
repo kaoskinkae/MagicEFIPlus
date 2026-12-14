@@ -1,40 +1,42 @@
-# MagicEFI Plus · BETA BETA BETA
+![MagicEFI Plus by kaoskinkae](Screenshots/Header.png)
 
-[**Download MagicEFI Plus 0.6.2 beta for macOS**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.6.2-beta/MagicEFIPlus-0.6.2-beta-Universal.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.6.2-beta)
+# MagicEFI Plus 0.8.6
 
-A SwiftUI menu bar utility for macOS 13.5 and later. The universal build includes Intel and Apple Silicon code. Unzip the app, launch it and click the manta ray in the menu bar. Click the gear to open Settings.
+[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.6/MagicEFIPlus-0.8.6-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.6/MagicEFIPlus-0.8.6-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.6)
 
-## Show drive details
+MagicEFI Plus is a SwiftUI menu bar utility for physical EFI partitions on macOS 13.5 or later. The universal build contains x86_64 and arm64 code. Intel drive listing has been tested. Apple Silicon hardware testing is still pending. The app is ad hoc signed and not notarized. If Gatekeeper blocks it, keep your security settings in place and use the Xcode project to build locally.
 
-**On by default.** Each row shows the drive model, EFI identifier, mount status and available operating system or filesystem details. The app uses artwork from KGP’s Tahoe Drive Icons Pack.
+## Getting started
 
-**Switch it off for a faster scan.** Compact mode skips OS and filesystem checks, keeps OpenCore detection and reuses saved drive icons. New drives may show a generic EFI icon until you enable details. Turn details back on to refresh the icons and identify the active macOS volume. The app remembers your choice.
+Quit any earlier copy. Unzip the app, move it to Applications and click the manta ray in the menu bar. Click the gear to choose your language, enable launch at login, or switch between compact and detailed drive information.
 
-One local scan of five physical drives took 3.50 seconds with details and 2.13 seconds without. Results vary by hardware. All screenshots below use sample drives.
-
-| Details on | Compact mode |
+| Drives | Settings |
 | --- | --- |
-| ![Settings with drive details enabled](Screenshots/settings-dark.png) | ![Settings with drive details disabled](Screenshots/fast-settings-dark.png) |
-| ![Detailed drive list](Screenshots/disks-dark.png) | ![Compact drive list](Screenshots/compact-dark.png) |
-| ![Settings in light mode](Screenshots/settings-light.png) | ![Compact settings in light mode](Screenshots/fast-settings-light.png) |
-| ![Drive details in light mode](Screenshots/disks-light.png) | ![Compact list in light mode](Screenshots/compact-light.png) |
+| ![Drive list with sample disks](Screenshots/Drives.png) | ![Settings and credits](Screenshots/Settings.png) |
 
-## About and credits
+Screenshots use sample disks. The interface supports English, Spanish, French, German, Italian, Portuguese, Russian and Simplified Chinese.
 
-Enable **Show credits at launch** for a four-second introduction when you first open the panel. Credits remain available in Settings.
+## Working with EFI partitions
 
-| Light | Dark |
-| --- | --- |
-| ![Credits in light mode](Screenshots/credits-light.png) | ![Credits in dark mode](Screenshots/credits-dark.png) |
+- Right-click a drive to mount it read-only, mark it as a favorite, copy its identifier or inspect its details. Mounting and unmounting request administrator approval.
+- A mounted EFI shows available space. MagicEFI Plus looks for files associated with OpenCore, Clover, Windows Boot Manager, GRUB and rEFInd. A cached OpenCore label reflects a previous detection. Only a separate blue flag indicates a matched boot path.
+- Choose **Back up EFI…** and select a folder outside the EFI partition. The app checks ZIP integrity before saving. This is a folder backup, not a disk image. Keep the ZIP private as it may include device identifiers.
+- Compact mode skips OS and filesystem checks. Turn on **Show drive details** to refresh cached icons and identify the current macOS volume. Some labels are inferred from the volume name.
 
-## Testing notes
+## Updates
 
-Intel disk enumeration has been tested. Testing on Apple Silicon hardware and mount/unmount validation are pending. The app is ad hoc signed and not notarized. Start with the drive list. Mounting or unmounting requires administrator approval. Back up your EFI before making changes.
+With **Launch at login** enabled, the app starts when you sign in. **Check for updates at launch** is on by default and checks public GitHub releases in the background on every launch. The app can retry if the network is unavailable. It sends no drive inventory. A newer stable release appears in the panel. If you allow notifications, macOS can also alert you once per new version. Click to review the release and download it manually.
 
-OpenCore means that EFI/OC/OpenCore.efi was detected or previously seen on that partition. It does not identify the active bootloader. OS and filesystem labels are indicative and may reflect only one partition per physical disk.
+## Build and tests
 
-## Acknowledgements
+Use the complete Xcode project linked above. GitHub’s automatically generated archives contain only the repository documentation. In the extracted project, run `bash build.sh` with Xcode 26 installed. The app is produced in `build/Build/Products/Release`.
 
-Independent implementation inspired by [MagicEFI by plvxt](https://www.insanelymac.com/forum/topic/361643-magicefi-manage-your-esp-partitions-like-a-pro-works-on-tahoe/). SwiftUI migration reference: [About This Hack by perez987](https://github.com/perez987/About-This-Hack).
+Run the fixture tests with `swiftc Sources/EFIContents.swift Tests/EFIContentsTests.swift -o /tmp/MagicEFIPlusTests && /tmp/MagicEFIPlusTests`. The tests use temporary sample folders and do not mount partitions.
 
-**Drive icons by KGP (kgp-macPro)** from [Tahoe Drive Icons Pack](https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack). Unmodified artwork under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial use. See Credits.txt for the asset list.
+## Credits
+
+- Original MagicEFI creator — [plvxt](https://plvxt.github.io/magicefi/)
+- Drive icon designer — [KGP (kgp-macPro)](https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack). Unmodified artwork under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial use.
+- MagicEFI Plus creator — [kaoskinkae](https://github.com/kaoskinkae)
+
+Independent SwiftUI implementation. No original MagicEFI code or artwork is included.
