@@ -1,10 +1,10 @@
 ![MagicEFI Plus by kaoskinkae](Screenshots/Header.png)
 
-# MagicEFI Plus 0.8.6
+# MagicEFI Plus 0.8.7
 
-[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.6/MagicEFIPlus-0.8.6-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.6/MagicEFIPlus-0.8.6-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.6)
+[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.7/MagicEFIPlus-0.8.7-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.7/MagicEFIPlus-0.8.7-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.7)
 
-MagicEFI Plus is a SwiftUI menu bar utility for physical EFI partitions on macOS 13.5 or later. The universal build contains x86_64 and arm64 code. Intel drive listing has been tested. Apple Silicon hardware testing is still pending. The app is ad hoc signed and not notarized. If Gatekeeper blocks it, keep your security settings in place and use the Xcode project to build locally.
+MagicEFI Plus is a SwiftUI menu bar utility for physical EFI partitions on macOS 13.5 or later. The universal build contains x86_64 and arm64 code. Intel drive listing has been tested. Community members confirmed app launch on Apple Silicon with 0.8.6. External EFI detection on Apple Silicon still needs testing. The app is ad hoc signed and not notarized. If Gatekeeper blocks it, keep your security settings in place and use the Xcode project to build locally.
 
 ## Getting started
 
@@ -21,7 +21,7 @@ Screenshots use sample disks. The interface supports English, Spanish, French, G
 - Right-click a drive to mount it read-only, mark it as a favorite, copy its identifier or inspect its details. Mounting and unmounting request administrator approval.
 - A mounted EFI shows available space. MagicEFI Plus looks for files associated with OpenCore, Clover, Windows Boot Manager, GRUB and rEFInd. A cached OpenCore label reflects a previous detection. Only a separate blue flag indicates a matched boot path.
 - Choose **Back up EFI…** and select a folder outside the EFI partition. The app checks ZIP integrity before saving. This is a folder backup, not a disk image. Keep the ZIP private as it may include device identifiers.
-- Compact mode skips OS and filesystem checks. Turn on **Show drive details** to refresh cached icons and identify the current macOS volume. Some labels are inferred from the volume name.
+- Compact mode shows the drive list first, identifies missing icons in the background and reuses them on later scans. Unrecognized drives keep the generic EFI icon. Turn on **Show drive details** to refresh cached icons and identify the current macOS volume. Some labels are inferred from the volume name.
 
 ## Updates
 
@@ -32,6 +32,11 @@ With **Launch at login** enabled, the app starts when you sign in. **Check for u
 Use the complete Xcode project linked above. GitHub’s automatically generated archives contain only the repository documentation. In the extracted project, run `bash build.sh` with Xcode 26 installed. The app is produced in `build/Build/Products/Release`.
 
 Run the fixture tests with `swiftc Sources/EFIContents.swift Tests/EFIContentsTests.swift -o /tmp/MagicEFIPlusTests && /tmp/MagicEFIPlusTests`. The tests use temporary sample folders and do not mount partitions.
+
+## Contributors
+
+- **[kaoskinkae](https://github.com/kaoskinkae)** — Original ideas for MagicEFI Plus, design decisions and hardware testing.
+- **[OpenAI Codex](https://openai.com/codex/)** — SwiftUI implementation, debugging and automated tests.
 
 ## Credits
 
