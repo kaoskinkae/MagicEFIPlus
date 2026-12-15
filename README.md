@@ -1,10 +1,20 @@
 ![MagicEFI Plus by kaoskinkae](Screenshots/Header.png)
 
-# MagicEFI Plus 0.8.7
+# MagicEFI Plus 0.8.10
 
-[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.7/MagicEFIPlus-0.8.7-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.7/MagicEFIPlus-0.8.7-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.7)
+[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.10/MagicEFIPlus-0.8.10-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.10/MagicEFIPlus-0.8.10-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.10)
 
 MagicEFI Plus is a SwiftUI menu bar utility for physical EFI partitions on macOS 13.5 or later. The universal build contains x86_64 and arm64 code. Intel drive listing has been tested. Community members confirmed app launch on Apple Silicon with 0.8.6. External EFI detection on Apple Silicon still needs testing. The app is ad hoc signed and not notarized. If Gatekeeper blocks it, keep your security settings in place and use the Xcode project to build locally.
+
+## What changed since 0.8.7
+
+Some Linux and Windows drives still showed a generic EFI icon, and a cached APFS icon could hide a macOS installation. This release rechecks APFS system volumes, improves Windows and Linux detection and adds KGP’s Tux, Arch, Debian, Fedora, Mint and Ubuntu icons. Right-click a drive and choose **Drive icons** to override the artwork or restore **Automatic**. A GRUB folder is only a hint about the distribution.
+
+## Mount an EFI to see the bootloader version
+
+The drive row can show **OpenCore 1.0.8** or **Clover r5176** alongside free EFI space. Version detection covers matching official OpenCore X64 RELEASE builds 1.0.5 through 1.0.8 and Clover binaries with a readable revision. Other builds may show only the loader name. After unmounting, a cached label reflects the last scan. Remount to refresh it.
+
+With update checks enabled, a small orange dot pulses when a newer stable bootloader release is available. Hover for the version or click to open the official release page. Reduce Motion keeps the dot steady. MagicEFI Plus never installs bootloader updates. Drive information also distinguishes EFI space from available APFS container or supported mounted volume space.
 
 ## Getting started
 
@@ -37,6 +47,7 @@ Run the fixture tests with `swiftc Sources/EFIContents.swift Tests/EFIContentsTe
 
 - **[kaoskinkae](https://github.com/kaoskinkae)** — Original ideas for MagicEFI Plus, design decisions and hardware testing.
 - **[OpenAI Codex](https://openai.com/codex/)** — SwiftUI implementation, debugging and automated tests.
+- **[KGP (kgp-macPro)](https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack)** — Drive icon design and artwork.
 
 ## Credits
 
