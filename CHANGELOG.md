@@ -1,5 +1,13 @@
 # MagicEFI Plus release notes
 
+## 0.8.13 — Stable build 28
+
+- Turn on **Glass appearance** in Settings for translucent drive rows. Classic is the default. Older systems use a material background. Reduce Transparency takes priority.
+- USB drives have a small badge next to the model. The icon size stays the same.
+- Close Settings and reopen the menu within ten seconds to resume. After ten seconds the menu opens on Drives. Settings stays open while you use it.
+- Optional desktop credits appear only at macOS login. The manta ray swims once after a seven-second delay. The panel closes after ten seconds. Opening the app manually skips the credits.
+- Right-click a mounted EFI to find the red **⏏ Unmount EFI** command. The Finder shortcut stays on the row. This does not eject the entire device.
+
 ## 0.8.13
 
 Right-click a mounted EFI and choose the red **⏏ Unmount EFI** command. The drive row keeps the Finder shortcut. This unmounts only the EFI partition and does not eject the entire drive.
@@ -43,3 +51,7 @@ With drive details off, version 0.8.6 only displayed icons saved by a previous d
 - Compact mode now lists drives immediately, identifies missing icons in the background and saves recognized icons for future scans. No need to turn on Show drive details.
 - Unrecognized drives keep the generic EFI icon. Enable details to refresh the current macOS startup volume highlight.
 - The footer now shows the copyright notice without the EFI drive count.
+
+## Baseline through 0.8.6
+
+The original stable series introduced the compact menu bar drive list, EFI mounting and unmounting, drive artwork, localized settings, launch at login and update checks. See the README for current platform limitations.

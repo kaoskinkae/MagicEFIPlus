@@ -2,11 +2,19 @@
 
 # MagicEFI Plus 0.8.13
 
-[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.13/MagicEFIPlus-0.8.13-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.13/MagicEFIPlus-0.8.13-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.13)
+[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.13/MagicEFIPlus-0.8.13-build28-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.13/MagicEFIPlus-0.8.13-build28-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.13)
 
 MagicEFI Plus is a SwiftUI menu bar utility for physical EFI partitions on macOS 13.5 or later. The universal build contains x86_64 and arm64 code. Intel drive listing has been tested. Community members confirmed app launch on Apple Silicon with 0.8.6. External EFI detection on Apple Silicon still needs testing. The app is ad hoc signed and not notarized. If Gatekeeper blocks it, keep your security settings in place and use the Xcode project to build locally.
 
 Right-click a mounted EFI and choose the red **⏏ Unmount EFI** command. The drive row keeps the Finder shortcut. This unmounts only the EFI partition and does not eject the entire drive.
+
+## 0.8.13 — Stable build 28
+
+- Turn on **Glass appearance** in Settings for translucent drive rows. Classic is the default. Older systems use a material background. Reduce Transparency takes priority.
+- USB drives have a small badge next to the model. The icon size stays the same.
+- Close Settings and reopen the menu within ten seconds to resume. After ten seconds the menu opens on Drives. Settings stays open while you use it.
+- Optional desktop credits appear only at macOS login. The manta ray swims once after a seven-second delay. The panel closes after ten seconds. Opening the app manually skips the credits.
+- Right-click a mounted EFI to find the red **⏏ Unmount EFI** command. The Finder shortcut stays on the row. This does not eject the entire device.
 
 ## Source code
 
@@ -55,6 +63,7 @@ With Xcode 26 installed, open Terminal in the extracted folder containing `build
 
 ```sh
 bash build.sh
+bash Tests/ReleaseChecks.sh
 build/Build/Products/Release/MagicEFIPlus.app/Contents/MacOS/MagicEFIPlus --test-windows
 ```
 

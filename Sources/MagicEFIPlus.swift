@@ -6,6 +6,7 @@ import ImageIO
 import ServiceManagement
 import SwiftUI
 import AppKit
+import Carbon.HIToolbox
 
 #if arch(arm64)
 let architecture = "Apple Silicon · arm64"
@@ -90,6 +91,10 @@ final class DiskWatcher: ObservableObject {
 struct Drive: Identifiable {
     let id, model, mount, uuid: String
     let external: Bool
+    var transport = ""
+    var isUSB: Bool {
+        transport.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "usb"
+    }
     var contents = EFIContents()
     var oc = false
     var mounted: Bool { !mount.isEmpty }
@@ -241,6 +246,10 @@ enum Disks {
                 let extra = (uuid == nil || details == nil) ? try info(["info","-plist",id]) : nil
                 let mount = (details?[kDADiskDescriptionVolumePathKey] as? URL)?.path ?? extra?["MountPoint"] as? String ?? ""
                 var drive = Drive(id:id, model:name, mount:mount, uuid:uuid ?? extra?["DiskUUID"] as? String ?? "", external:inside == false)
+                drive.transport = device?[kDADiskDescriptionDeviceProtocolKey] as? String
+                    ?? details?[kDADiskDescriptionDeviceProtocolKey] as? String
+                    ?? fallback?["BusProtocol"] as? String
+                    ?? extra?["BusProtocol"] as? String ?? ""
                 if !drive.uuid.isEmpty {
                     drive.overrideIcon = iconCache.string(forKey:"overrideIcon." + drive.uuid) ?? ""
                     drive.kind = iconCache.string(forKey:"driveIcon." + drive.uuid) ?? ""
@@ -475,11 +484,44 @@ private struct LoaderDot: View {
     }
 }
 
+struct SettingsReturn {
+    private var closedAt: ContinuousClock.Instant?
+
+    mutating func close(inSettings: Bool, at now: ContinuousClock.Instant = .now) {
+        closedAt = inSettings ? now : nil
+    }
+
+    mutating func reopen(at now: ContinuousClock.Instant = .now) -> Bool {
+        defer { closedAt = nil }
+        guard let closedAt else { return false }
+        return closedAt.duration(to: now) < .seconds(10)
+    }
+}
+
+private struct DriveGlass: ViewModifier {
+    let enabled: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if enabled && !reduceTransparency {
+            if #available(macOS 26.0, *) {
+                content.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 10))
+            } else {
+                content.background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
+            }
+        } else {
+            content
+        }
+    }
+}
+
 struct MainView: View {
+    @MainActor private static var settingsReturn = SettingsReturn()
     @ObservedObject private var updates = Updates.shared
     @AppStorage("checkAtLaunch") var checkAtLaunch = true
     @AppStorage("language") var language = "auto"
     @AppStorage("watchDisks") var watchDisks = true
+    @AppStorage("glassRows") private var glassRows = false
     @AppStorage("highlightBoot") var highlightBoot = true
     @StateObject private var watcher = DiskWatcher()
     @State private var pending = false
@@ -663,6 +705,14 @@ struct MainView: View {
                 HStack(spacing:4) {
                     if favorite(d) { Image(systemName:"star.fill").foregroundStyle(.yellow) }
                     if isBoot(d) { Image(systemName:"flag.fill").foregroundStyle(.blue).help(tr("Boot EFI")).accessibilityLabel(tr("Boot EFI")) }
+                    if d.isUSB {
+                        Text(verbatim: "USB")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(Color(nsColor: .systemTeal))
+                            .padding(.horizontal, 4).padding(.vertical, 1)
+                            .background(Color.teal.opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
+                            .fixedSize()
+                    }
                     Text(d.model).font(.system(size: 12,weight: .semibold)).lineLimit(1).truncationMode(.middle).help(d.model)
                 }
                 if descriptions { Text(d.label == "EFI" && busy ? tr("Loading details…") : translated(d.label)).font(.system(size: 11)).lineLimit(1).foregroundStyle(.secondary) }
@@ -704,6 +754,7 @@ struct MainView: View {
             }
         }.buttonStyle(.borderless).padding(.horizontal,8).frame(height:height(d))
         .background(d.oc ? Color.green.opacity(0.10) : Color.primary.opacity(0.045),in: RoundedRectangle(cornerRadius:10))
+        .modifier(DriveGlass(enabled: glassRows))
         .overlay(RoundedRectangle(cornerRadius:10).stroke(isBoot(d) ? Color.blue : d.oc ? Color.green.opacity(0.65) : Color.clear))
         .contentShape(Rectangle())
         .contextMenu { actions(d) }
@@ -798,6 +849,7 @@ struct MainView: View {
                             Text(tr("Boot EFI unconfirmed")).font(.caption).foregroundStyle(.secondary)
                         }
                         Toggle(tr("Open Finder after mounting"),isOn:$openAfterMount)
+                        Toggle(tr("Glass appearance"), isOn: $glassRows)
                         Toggle(tr("Show credits at launch"),isOn:$credits)
                         Toggle(tr("Show drive details"),isOn:$descriptions)
                             .disabled(busy)
@@ -870,8 +922,13 @@ struct MainView: View {
         .onReceive(watcher.events.debounce(for:.milliseconds(220),scheduler:RunLoop.main)) { _ in
             if watchDisks { refresh() }
         }
-        .onDisappear { watcher.stop() }
+        .onDisappear {
+            Self.settingsReturn.close(inSettings: settings)
+            watcher.stop()
+        }
         .onAppear {
+            settings = Self.settingsReturn.reopen()
+            if settings { loginStatus = SMAppService.mainApp.status }
             if checkAtLaunch { updates.checkLoaders() }
             if watchDisks { watcher.start() }
             refresh()
@@ -1048,10 +1105,19 @@ private struct CreditManta: View {
 private final class LaunchCredits: NSObject, NSApplicationDelegate {
     private var panel: NSPanel?
 
+    static func isLoginLaunch(_ event: NSAppleEventDescriptor?) -> Bool {
+        guard let event, event.eventClass == AEEventClass(kCoreEventClass),
+              event.eventID == AEEventID(kAEOpenApplication) else { return false }
+        let login = AEKeyword(keyAELaunchedAsLogInItem)
+        return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == login
+            || event.paramDescriptor(forKeyword: login)?.booleanValue == true
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let defaults = UserDefaults.standard
         defaults.register(defaults: ["showCredits": true])
-        guard defaults.bool(forKey: "showCredits") else { return }
+        guard Self.isLoginLaunch(NSAppleEventManager.shared().currentAppleEvent),
+              defaults.bool(forKey: "showCredits") else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in
             self?.showIfEnabled()
         }
@@ -1177,7 +1243,7 @@ private struct DesktopCredits: View {
             for code in Languages.codes {
                 let b = Languages.bundles[Languages.index(code)]
                 guard let url = b?.url(forResource:"Localizable",withExtension:"strings"),
-                      let t = NSDictionary(contentsOf:url), t.count == 56 else {print("Missing",code);exit(1)}
+                      let t = NSDictionary(contentsOf:url), t.count == 57 else {print("Missing",code);exit(1)}
                 print(code,Languages.value("Language",code),Languages.value("MagicEFI Plus creator",code))
             }
             let sample = "01234567-89AB-CDEF-0123-456789ABCDEF"
@@ -1189,6 +1255,23 @@ private struct DesktopCredits: View {
             guard let data = MantaIcon.image.tiffRepresentation, let rep = NSBitmapImageRep(data: data),
                   let png = rep.representation(using: .png, properties: [:]) else { exit(1) }
             FileHandle.standardOutput.write(png)
+            exit(0)
+        }
+        if CommandLine.arguments.contains("--test-menu") {
+            let start = ContinuousClock.Instant.now
+            var state = SettingsReturn()
+            for ms in [0, 9999, 10000, 10001] {
+                state.close(inSettings: true, at: start)
+                guard state.reopen(at: start.advanced(by: .milliseconds(ms))) == (ms < 10000) else { exit(1) }
+            }
+            let event = NSAppleEventDescriptor(eventClass: AEEventClass(kCoreEventClass), eventID: AEEventID(kAEOpenApplication), targetDescriptor:nil, returnID: -1, transactionID:0)
+            guard !LaunchCredits.isLoginLaunch(nil), !LaunchCredits.isLoginLaunch(event) else { exit(1) }
+            event.setParam(NSAppleEventDescriptor(enumCode: AEKeyword(keyAELaunchedAsLogInItem)), forKeyword: AEKeyword(keyAEPropData))
+            var drive = Drive(id:"sample",model:"USB",mount:"",uuid:"",external:true,transport:"Thunderbolt")
+            guard LaunchCredits.isLoginLaunch(event), !drive.isUSB else { exit(1) }
+            drive.transport = " usb "
+            guard drive.isUSB else { exit(1) }
+            print("PASS: Settings timeout, login event, USB transport")
             exit(0)
         }
         if CommandLine.arguments.contains("--test-windows") {
