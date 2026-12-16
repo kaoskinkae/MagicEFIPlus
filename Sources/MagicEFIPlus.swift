@@ -502,13 +502,11 @@ struct MainView: View {
         } catch { loginError = error.localizedDescription }
         loginStatus = SMAppService.mainApp.status
     }
-    @AppStorage("showCredits") var credits = false
+    @AppStorage("showCredits") var credits = true
     @State var settings = false
-    @State var presented = false
     @State var drives = [Drive]()
     @State var busy = false
     @State var message = ""
-    @State var splash = false
     @AppStorage("openAfterMount") var openAfterMount = false
     @AppStorage("favoriteEFIs") var favorites = ""
     @State private var backingUp = false
@@ -745,13 +743,13 @@ struct MainView: View {
                 Text("MagicEFI Plus "+ReleaseCheck.installed).font(.system(size:12,weight:.bold)).lineLimit(1).minimumScaleFactor(0.85)
                 Spacer()
                 if busy || backingUp { ProgressView().controlSize(.small) }
-                if !settings && !splash {
+                if !settings {
                     Button { refresh() } label: { Image(systemName:"arrow.clockwise") }.disabled(busy).help(tr("Refresh"))
                 }
                 Button {
-                    if splash { splash = false } else { settings.toggle(); if settings { loginStatus = SMAppService.mainApp.status } }
-                } label: { Image(systemName: settings || splash ? "chevron.backward" : "gearshape") }
-                .help(settings || splash ? tr("Back to drives") : tr("Settings and credits"))
+                    settings.toggle(); if settings { loginStatus = SMAppService.mainApp.status }
+                } label: { Image(systemName: settings ? "chevron.backward" : "gearshape") }
+                .help(settings ? tr("Back to drives") : tr("Settings and credits"))
             }.buttonStyle(.borderless).padding(.horizontal,5)
             if updates.available, let url = URL(string:"https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/"+updates.latestTag) {
                 Link(destination:url) {
@@ -760,9 +758,8 @@ struct MainView: View {
                         .background(Color.accentColor.opacity(0.12),in:RoundedRectangle(cornerRadius:8))
                 }
             }
-            if settings || splash {
+            if settings {
                 ScrollView {
-                if settings {
                     VStack(alignment:.leading, spacing:10) {
                         Picker(tr("Language"),selection:$language) {
                             Text(tr("Automatic")).tag("auto")
@@ -816,9 +813,8 @@ struct MainView: View {
                             .contentShape(Rectangle())
                         }.help(Self.profileURL.absoluteString)
                     }.toggleStyle(.switch).controlSize(.small).padding(.horizontal,4)
-                }
                 about
-                }.frame(height:min(settings ? 630 : 310, (NSScreen.main?.visibleFrame.height ?? 760) - 160))
+                }.frame(height:min(630, (NSScreen.main?.visibleFrame.height ?? 760) - 160))
             } else {
                 if !message.isEmpty { Text(tr(message)).font(.caption).foregroundStyle(.red) }
                 if drives.isEmpty {
@@ -864,11 +860,7 @@ struct MainView: View {
             if checkAtLaunch { updates.checkLoaders() }
             if watchDisks { watcher.start() }
             refresh()
-            if !presented && credits {
-                splash = true
-                DispatchQueue.main.asyncAfter(deadline:.now()+4) { splash = false }
-            }
-            presented = true
+
         }
     }
 }
@@ -912,7 +904,191 @@ struct MantaIcon {
     }()
 }
 
+private struct CreditManta: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var progress: CGFloat = 0
+    let atLaunch: Bool
+
+    var body: some View {
+        Group {
+            if atLaunch && !reduceMotion && progress < 1 {
+                Canvas { context, size in
+                    context.withCGContext { Self.draw($0, size.width, progress) }
+                }
+            } else {
+                Image(nsImage: NSApplication.shared.applicationIconImage).resizable().scaledToFit()
+            }
+        }
+        .frame(width:104,height:104)
+        .accessibilityHidden(true)
+        .task(id: reduceMotion) {
+            guard atLaunch, !reduceMotion else { progress = 1; return }
+            let start = ProcessInfo.processInfo.systemUptime
+            while progress < 1 && !Task.isCancelled {
+                let elapsed = ProcessInfo.processInfo.systemUptime - start
+                let u = min(1, elapsed / 3.5)
+                progress = u * u * (3 - 2 * u)
+                if progress >= 1 { return }
+                do { try await Task.sleep(nanoseconds: 33_333_333) } catch { return }
+            }
+        }
+    }
+
+    // Same vector artwork as Tools/Icon.swift, in top-left canvas coordinates.
+    static func draw(_ c: CGContext, _ width: CGFloat, _ t: CGFloat) {
+        let k = width / 1024
+        c.scaleBy(x:k,y:k)
+        let space = CGColorSpace(name:CGColorSpace.sRGB)!
+        func color(_ n:Int, _ alpha:Double=1)->CGColor {
+         CGColor(colorSpace:space,components:[CGFloat(n>>16)/255,CGFloat((n>>8)&255)/255,CGFloat(n&255)/255,alpha])!
+        }
+         func grad(_ colors:[CGColor],_ a:CGPoint,_ b:CGPoint){
+         c.drawLinearGradient(CGGradient(colorsSpace:space,colors:colors as CFArray,locations:nil)!,start:a,end:b,options:[.drawsBeforeStartLocation,.drawsAfterEndLocation])
+         }
+         let tile=CGPath(roundedRect:CGRect(x:100,y:100,width:824,height:824),cornerWidth:188,cornerHeight:188,transform:nil)
+         c.saveGState()
+         c.setShadow(offset:CGSize(width:0,height:-12*k),blur:20*k,color:color(0x001333,0.36))
+         c.addPath(tile);c.fillPath();c.restoreGState()
+         c.addPath(tile);c.clip()
+         grad([color(0x047a9e),color(0x083b75),color(0x091644),color(0x190f48)],CGPoint(x:270,y:80),CGPoint(x:620,y:930))
+         func glow(_ x:CGFloat,_ y:CGFloat,_ r:CGFloat,_ hex:Int,_ alpha:Double){
+         let pt=CGPoint(x:x,y:y)
+         c.drawRadialGradient(CGGradient(colorsSpace:space,colors:[color(hex,alpha),color(hex,0)] as CFArray,locations:nil)!,startCenter:pt,startRadius:0,endCenter:pt,endRadius:r,options:[])
+         }
+         glow(210,90,560,0x21fffb,0.58);glow(920,830,460,0x5c4aff,0.66)
+         for i in 0...2 {
+         let d=CGFloat(i)*47 + 36 * sin(t*10+CGFloat(i)) * sin(.pi*t)
+         c.beginPath();c.move(to:CGPoint(x:30,y:610+d))
+         c.addCurve(to:CGPoint(x:990,y:610-d),control1:CGPoint(x:480,y:1090+d),control2:CGPoint(x:660,y:480+d))
+         c.addLine(to:CGPoint(x:1050,y:1050));c.addLine(to:CGPoint(x:0,y:1050));c.closePath()
+         c.setFillColor(color(0x29bfff,0.09));c.fillPath()
+         }
+         c.addPath(tile);c.setStrokeColor(color(0xc0ffff,0.42));c.setLineWidth(10);c.strokePath()
+         let travel = min(t / 0.8, 1)
+         let displacement = t < 0.8 ? 800 - 1600 * travel : 0
+         if t >= 0.8 {
+             c.setAlpha(min(1,(t - 0.8) * 5))
+             c.beginTransparencyLayer(auxiliaryInfo:nil)
+         }
+         let beat = sin(6 * .pi * t) * sin(.pi * t)
+         let zoom = 1 - 0.35 * min(1, abs(displacement) / 550)
+         c.translateBy(x:512 + displacement, y:505 - displacement * 0.88)
+         c.scaleBy(x:zoom,y:zoom)
+         c.scaleBy(x:0.476,y:0.64);c.translateBy(x:-825,y:-454)
+                var p = Path()
+                p.move(to: CGPoint(x: 420, y: 558))
+                p.addQuadCurve(to: CGPoint(x: 386, y: 496), control: CGPoint(x: 438, y: 522))
+                p.addCurve(to: CGPoint(x: 85 + 55 * beat, y: 113 - 115 * beat), control1: CGPoint(x: 182 + 55 * beat, y: 385 - 115 * beat), control2: CGPoint(x: 351 + 55 * beat, y: 251 - 115 * beat))
+                p.addQuadCurve(to: CGPoint(x: 112 + 55 * beat, y: 103 - 115 * beat), control: CGPoint(x: 65 + 55 * beat, y: 101 - 115 * beat))
+                p.addCurve(to: CGPoint(x: 892, y: 318), control1: CGPoint(x: 385 + 55 * beat, y: 128 - 115 * beat), control2: CGPoint(x: 481, y: 366))
+                p.addCurve(to: CGPoint(x: 1156, y: 161), control1: CGPoint(x: 970, y: 309), control2: CGPoint(x: 958, y: 290))
+                p.addCurve(to: CGPoint(x: 971, y: 386), control1: CGPoint(x: 979, y: 284), control2: CGPoint(x: 925, y: 303))
+                p.addCurve(to: CGPoint(x: 1579 + 55 * beat, y: 781 - 115 * beat), control1: CGPoint(x: 1084, y: 561), control2: CGPoint(x: 1513 + 55 * beat, y: 565 - 115 * beat))
+                p.addCurve(to: CGPoint(x: 929, y: 708), control1: CGPoint(x: 1290 + 55 * beat, y: 598 - 115 * beat), control2: CGPoint(x: 1250, y: 816))
+                p.addQuadCurve(to: CGPoint(x: 751, y: 745), control: CGPoint(x: 809, y: 668))
+                p.addQuadCurve(to: CGPoint(x: 592, y: 788), control: CGPoint(x: 669, y: 820))
+                p.addCurve(to: CGPoint(x: 613, y: 742), control1: CGPoint(x: 556, y: 771), control2: CGPoint(x: 580, y: 739))
+                p.addQuadCurve(to: CGPoint(x: 684, y: 720), control: CGPoint(x: 655, y: 746))
+                p.addQuadCurve(to: CGPoint(x: 460, y: 607), control: CGPoint(x: 541, y: 718))
+                p.addQuadCurve(to: CGPoint(x: 473, y: 691), control: CGPoint(x: 433, y: 637))
+                p.addCurve(to: CGPoint(x: 401, y: 686), control1: CGPoint(x: 503, y: 754), control2: CGPoint(x: 432, y: 745))
+                p.addQuadCurve(to: CGPoint(x: 391, y: 590), control: CGPoint(x: 380, y: 643))
+                p.addQuadCurve(to: CGPoint(x: 420, y: 558), control: CGPoint(x: 397, y: 565))
+                p.closeSubpath()
+         c.setLineCap(.round); c.setLineJoin(.round)
+         c.saveGState()
+         c.setShadow(offset:CGSize(width:0,height:-18*k),blur:22*k,color:color(0x020632,0.8))
+         c.addPath(p.cgPath);c.setFillColor(color(0x65fff8));c.fillPath()
+         c.restoreGState()
+         c.saveGState();c.addPath(p.cgPath);c.clip()
+         grad([color(0xffffff),color(0x9ffff6),color(0x12e6e5),color(0x3384ff)],CGPoint(x:500,y:160),CGPoint(x:900,y:830))
+         glow(460,575,400,0xf1ffed,0.9)
+         c.move(to:CGPoint(x:80,y:100));c.addCurve(to:CGPoint(x:720,y:390),control1:CGPoint(x:400,y:140),control2:CGPoint(x:210,y:480))
+         c.addQuadCurve(to:CGPoint(x:430,y:580),control:CGPoint(x:535,y:430))
+         c.addLine(to:CGPoint(x:80,y:100));c.setFillColor(color(0x016cc1,0.36));c.fillPath()
+         c.move(to:CGPoint(x:708,y:726));c.addCurve(to:CGPoint(x:1580,y:785),control1:CGPoint(x:830,y:438),control2:CGPoint(x:1280,y:756))
+         c.addLine(to:CGPoint(x:1580,y:900));c.addLine(to:CGPoint(x:700,y:800));c.setFillColor(color(0x0752be,0.48));c.fillPath()
+         do {
+         c.setLineWidth(13); c.setStrokeColor(color(0xf5ffff,0.85))
+         c.move(to:CGPoint(x:194,y:141));c.addCurve(to:CGPoint(x:495,y:333),control1:CGPoint(x:371,y:223),control2:CGPoint(x:280,y:301));c.strokePath()
+         c.move(to:CGPoint(x:722,y:657));c.addCurve(to:CGPoint(x:1310,y:636),control1:CGPoint(x:905,y:422),control2:CGPoint(x:1070,y:600));c.strokePath()
+         for (x,y) in [(491,332),(731,649),(570,355),(624,358),(805,540),(856,496)] {
+         c.fillEllipse(in:CGRect(x:x-12,y:y-12,width:24,height:24))
+         }
+         }
+         c.restoreGState()
+         c.setLineWidth(10);c.setStrokeColor(color(0xd8ffff));c.addPath(p.cgPath);c.strokePath()
+         for (x,y) in [(413,583),(723,724)] { c.setFillColor(color(0x003157));c.fillEllipse(in:CGRect(x:x-17,y:y-20,width:34,height:40)) }
+        if t >= 0.8 { c.endTransparencyLayer() }
+    }
+}
+
+@MainActor
+private final class LaunchCredits: NSObject, NSApplicationDelegate {
+    private var panel: NSPanel?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let defaults = UserDefaults.standard
+        defaults.register(defaults: ["showCredits": true])
+        guard defaults.bool(forKey: "showCredits") else { return }
+        let window = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                             backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = true
+        window.level = .floating
+        window.hidesOnDeactivate = false
+        window.collectionBehavior = [.moveToActiveSpace, .transient]
+        let view = NSHostingView(rootView: DesktopCredits { [weak self] in self?.dismiss() })
+        window.contentView = view
+        window.setContentSize(view.fittingSize)
+        window.center()
+        panel = window
+        window.orderFrontRegardless()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.dismiss() }
+    }
+
+    private func dismiss() {
+        panel?.close()
+        panel = nil
+    }
+}
+
+private struct DesktopCredits: View {
+    @AppStorage("language") var language = "auto"
+    let dismiss: () -> Void
+    var body: some View {
+        VStack(spacing: 10) {
+            CreditManta(atLaunch: true)
+            Text("MagicEFI Plus").font(.title2.bold())
+            Text(ReleaseCheck.installed).font(.caption).foregroundStyle(.secondary)
+            Divider()
+            credit("Original MagicEFI creator", "plvxt")
+            credit("Drive icons", "KGP (kgp-macPro)")
+            credit("MagicEFI Plus creator", "kaoskinkae")
+            Text("© 2026 kaoskinkae").font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(22).frame(width: 380)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22))
+        .overlay(alignment: .topTrailing) {
+            Button(action: dismiss) { Image(systemName: "xmark.circle.fill").font(.title3) }
+                .buttonStyle(.plain).accessibilityLabel(Text(NSLocalizedString("Close", comment: ""))).padding(14)
+        }
+        .contentShape(Rectangle()).onTapGesture(perform: dismiss)
+    }
+
+    private func credit(_ key: String, _ name: String) -> some View {
+        HStack {
+            Text(Languages.value(key, language)).foregroundStyle(.secondary)
+            Spacer(minLength: 6)
+            Text(name).fontWeight(.semibold)
+        }.font(.system(size: 12)).lineLimit(1).minimumScaleFactor(0.75)
+    }
+}
+
 @main struct MagicEFIPlus: App {
+    @NSApplicationDelegateAdaptor(LaunchCredits.self) private var launchCredits
     init() {
         if CommandLine.arguments.contains("--enable-login") || CommandLine.arguments.contains("--login-status") {
             let service = SMAppService.mainApp
@@ -957,7 +1133,7 @@ struct MantaIcon {
             RunLoop.main.run()
         }
         if CommandLine.arguments.contains("--test-release") {
-            guard ReleaseCheck.newer("v0.8.12"), !ReleaseCheck.newer("v0.8.11"), !ReleaseCheck.newer("v0.8.10"), !ReleaseCheck.newer("v0.8.9"), !ReleaseCheck.newer("v0.8.8"), !ReleaseCheck.newer("v0.8.7"), !ReleaseCheck.newer("v0.8.6"), !ReleaseCheck.newer("v0.9.0-beta"),
+            guard ReleaseCheck.newer("v0.8.13"), !ReleaseCheck.newer("v0.8.12"), !ReleaseCheck.newer("v0.8.11"), !ReleaseCheck.newer("v0.8.10"), !ReleaseCheck.newer("v0.8.9"), !ReleaseCheck.newer("v0.8.8"), !ReleaseCheck.newer("v0.8.7"), !ReleaseCheck.newer("v0.8.6"), !ReleaseCheck.newer("v0.9.0-beta"),
                   !ReleaseCheck.newer("v0.6.2-beta"), !ReleaseCheck.newer("v0.8.6-beta"),
                   !ReleaseCheck.newer("invalid") else {exit(1)}
             Task {
