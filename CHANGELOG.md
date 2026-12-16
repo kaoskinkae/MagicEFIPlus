@@ -1,5 +1,13 @@
 # MagicEFI Plus release notes
 
+## 0.8.13
+
+Right-click a mounted EFI and choose the red **⏏ Unmount EFI** command. The drive row keeps the Finder shortcut. This unmounts only the EFI partition and does not eject the entire drive.
+
+## 0.8.12
+
+Optional animated desktop credits appear seven seconds after launch and close after ten seconds.
+
 ## 0.8.11 — Stable release
 
 Fix Windows drive icons when a third-party NTFS driver reports UFSD_NTFS. Detection uses filesystem metadata and Windows installation or recovery evidence on the same drive. No additional mounts or disk queries are required. Thanks to kgp for confirming the fix on a Samsung 840 EVO.

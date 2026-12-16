@@ -317,7 +317,7 @@ enum Disks {
     }
 }
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.11"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.13"
     struct Release: Decodable {
         let tag_name: String
         let draft: Bool
@@ -602,7 +602,10 @@ struct MainView: View {
         Button(tr(favorite(d) ? "Remove from favorites" : "Add to favorites")) {toggleFavorite(d)}.disabled(d.uuid.isEmpty)
         if d.mounted {
             Divider()
-            Button(tr("Unmount EFI")) {refresh(d)}.disabled(backingUp)
+            Button(role: .destructive) { refresh(d) } label: {
+                Label(tr("Unmount EFI"), systemImage: "eject.fill")
+                    .foregroundStyle(Color(nsColor: .systemRed))
+            }.disabled(backingUp || busy)
         }
     }
     func refresh(_ drive: Drive? = nil, readOnly:Bool = false) {
@@ -691,11 +694,14 @@ struct MainView: View {
                 Button { NSWorkspace.shared.open(URL(fileURLWithPath:d.mount)) } label: {
                     Image(systemName:"folder").frame(width: 22,height: 26)
                 }.help(tr("Open in Finder"))
+            } else {
+                Button { refresh(d) } label: {
+                    Image(systemName: "arrow.up.circle")
+                        .font(.system(size: 16)).frame(width: 26,height: 28)
+                }
+                .accessibilityLabel(tr("Mount EFI"))
+                .help(tr("Mount EFI")).disabled(backingUp)
             }
-            Button { refresh(d) } label: {
-                Image(systemName: d.mounted ? "eject.fill" : "arrow.up.circle")
-                    .font(.system(size: 16)).frame(width: 26,height: 28)
-            }.help(d.mounted ? tr("Unmount EFI") : tr("Mount EFI")).disabled(backingUp)
         }.buttonStyle(.borderless).padding(.horizontal,8).frame(height:height(d))
         .background(d.oc ? Color.green.opacity(0.10) : Color.primary.opacity(0.045),in: RoundedRectangle(cornerRadius:10))
         .overlay(RoundedRectangle(cornerRadius:10).stroke(isBoot(d) ? Color.blue : d.oc ? Color.green.opacity(0.65) : Color.clear))
@@ -849,6 +855,15 @@ struct MainView: View {
                 .opacity(busy || backingUp ? 0.55 : 1)
             }.font(.caption).padding(.horizontal,4)
         }.padding(12).frame(width:350)
+        .onReceive(NotificationCenter.default.publisher(for: NSMenu.didBeginTrackingNotification)) { event in
+            // Native menus may discard the SwiftUI label's foreground style.
+            guard let menu = event.object as? NSMenu,
+                  let item = menu.item(withTitle: tr("Unmount EFI")), item.isEnabled else { return }
+            item.attributedTitle = NSAttributedString(string: item.title,
+                attributes: [.foregroundColor: NSColor.systemRed])
+            item.image = NSImage(systemSymbolName: "eject.fill", accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(paletteColors: [.systemRed]))
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             if settings { loginStatus = SMAppService.mainApp.status }
         }
@@ -1146,7 +1161,7 @@ private struct DesktopCredits: View {
             RunLoop.main.run()
         }
         if CommandLine.arguments.contains("--test-release") {
-            guard ReleaseCheck.newer("v0.8.13"), !ReleaseCheck.newer("v0.8.12"), !ReleaseCheck.newer("v0.8.11"), !ReleaseCheck.newer("v0.8.10"), !ReleaseCheck.newer("v0.8.9"), !ReleaseCheck.newer("v0.8.8"), !ReleaseCheck.newer("v0.8.7"), !ReleaseCheck.newer("v0.8.6"), !ReleaseCheck.newer("v0.9.0-beta"),
+            guard ReleaseCheck.newer("v0.8.14"), !ReleaseCheck.newer("v0.8.13"), !ReleaseCheck.newer("v0.8.12"), !ReleaseCheck.newer("v0.8.11"), !ReleaseCheck.newer("v0.8.10"), !ReleaseCheck.newer("v0.8.9"), !ReleaseCheck.newer("v0.8.8"), !ReleaseCheck.newer("v0.8.7"), !ReleaseCheck.newer("v0.8.6"), !ReleaseCheck.newer("v0.9.0-beta"),
                   !ReleaseCheck.newer("v0.6.2-beta"), !ReleaseCheck.newer("v0.8.6-beta"),
                   !ReleaseCheck.newer("invalid") else {exit(1)}
             Task {
