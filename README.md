@@ -8,7 +8,9 @@ MagicEFI Plus is a SwiftUI menu bar utility for physical EFI partitions on macOS
 
 ## Source code
 
-Browse [the SwiftUI menu and disk detection](Sources/MagicEFIPlus.swift), [EFI inspection and backups](Sources/EFIContents.swift), [translations](Languages) and [tests](Tests). The [Xcode project](MagicEFIPlus.xcodeproj) uses separate artwork. For a ready-to-build copy, download the complete Xcode project above.
+Choose **Code → Download ZIP** or [download the main branch](https://github.com/kaoskinkae/MagicEFIPlus/archive/refs/heads/main.zip). Extract the archive and open **MagicEFIPlus-main**. All icons and translations are included.
+
+Browse [the SwiftUI menu and disk detection](Sources/MagicEFIPlus.swift), [EFI inspection and backups](Sources/EFIContents.swift), [translations](Languages), [icons](Icons) and [tests](Tests). Open [MagicEFIPlus.xcodeproj](MagicEFIPlus.xcodeproj) in Xcode, select the MagicEFIPlus scheme and choose **Product → Build**.
 
 ## Windows detection in 0.8.11
 
@@ -47,14 +49,14 @@ With **Launch at login** enabled, the app starts when you sign in. **Check for u
 
 ## Build and tests
 
-To build from a clone, copy the entire **Icons** folder from the complete 0.8.11 project linked above into the repository next to **Sources**. This includes Manta.icns and the drive artwork. With Xcode 26 installed, run these commands from the repository root.
+With Xcode 26 installed, open Terminal in the extracted folder containing `build.sh` and run the following commands.
 
 ```sh
 bash build.sh
 build/Build/Products/Release/MagicEFIPlus.app/Contents/MacOS/MagicEFIPlus --test-windows
 ```
 
-For the exact 0.8.11 sources, use the complete Xcode project linked above. GitHub generated the v0.8.11 tag archives before the source files were added to main.
+The universal app is built in `build/Build/Products/Release/`. The Windows detection check uses sample disk layouts.
 
 Run the fixture tests with `swiftc Sources/EFIContents.swift Tests/EFIContentsTests.swift -o /tmp/MagicEFIPlusTests && /tmp/MagicEFIPlusTests`. The tests use temporary sample folders and do not mount partitions.
 
@@ -67,7 +69,12 @@ Run the fixture tests with `swiftc Sources/EFIContents.swift Tests/EFIContentsTe
 ## Credits
 
 - Original MagicEFI creator — [plvxt](https://plvxt.github.io/magicefi/)
-- Drive icon designer — [KGP (kgp-macPro)](https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack). Unmodified artwork under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial use.
+- Drive icon designer — [KGP (kgp-macPro)](https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack). Original artwork with embedded editing metadata removed, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial use.
 - MagicEFI Plus creator — [kaoskinkae](https://github.com/kaoskinkae)
 
 Independent SwiftUI implementation. No original MagicEFI code or artwork is included.
+
+
+## Licensing
+
+The [MIT license](LICENSE) covers the original MagicEFI Plus source code, tests and build scripts. Artwork and screenshots are excluded. The drive icons by KGP are provided under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See [Credits.txt](Credits.txt) for individual files and attribution.
