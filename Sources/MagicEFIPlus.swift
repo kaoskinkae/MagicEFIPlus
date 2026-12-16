@@ -923,9 +923,15 @@ private struct CreditManta: View {
         .accessibilityHidden(true)
         .task(id: reduceMotion) {
             guard atLaunch, !reduceMotion else { progress = 1; return }
-            let start = ProcessInfo.processInfo.systemUptime
+            // Allow the panel to appear before starting the one-shot animation.
+            do { try await Task.sleep(nanoseconds: 450_000_000) } catch { return }
+            var last = ProcessInfo.processInfo.systemUptime
+            var elapsed = 0.0
             while progress < 1 && !Task.isCancelled {
-                let elapsed = ProcessInfo.processInfo.systemUptime - start
+                let now = ProcessInfo.processInfo.systemUptime
+                // Avoid skipping the whole swim if login stalls the main thread.
+                elapsed += min(now - last, 0.08)
+                last = now
                 let u = min(1, elapsed / 3.5)
                 progress = u * u * (3 - 2 * u)
                 if progress >= 1 { return }
@@ -1031,6 +1037,13 @@ private final class LaunchCredits: NSObject, NSApplicationDelegate {
         let defaults = UserDefaults.standard
         defaults.register(defaults: ["showCredits": true])
         guard defaults.bool(forKey: "showCredits") else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in
+            self?.showIfEnabled()
+        }
+    }
+
+    private func showIfEnabled() {
+        guard UserDefaults.standard.bool(forKey: "showCredits"), panel == nil else { return }
         let window = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                              backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
