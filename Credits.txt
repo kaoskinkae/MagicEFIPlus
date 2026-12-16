@@ -8,3 +8,5 @@ APFS-blue.png, HFSPlus-silver.png, NTFS-blue.png, Windows-11-blue.png, exFAT-ora
 Creative Commons Attribution-NonCommercial 4.0 International
 https://creativecommons.org/licenses/by-nc/4.0/
 The icon license is separate from the application code.
+Tux-orange.png — Linux Edition by KGP, unchanged under the same CC BY-NC 4.0 license.
+Arch-blue.png, Debian-red.png, Fedora-blue.png, Mint-green.png, Ubuntu-orange.png — KGP Linux Edition, unchanged under CC BY-NC 4.0.

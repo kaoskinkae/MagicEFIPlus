@@ -1,12 +1,20 @@
 ![MagicEFI Plus by kaoskinkae](Screenshots/Header.png)
 
-# MagicEFI Plus 0.8.10
+# MagicEFI Plus 0.8.11
 
-[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.10/MagicEFIPlus-0.8.10-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.10/MagicEFIPlus-0.8.10-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.10)
+[**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.11/MagicEFIPlus-0.8.11-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.11/MagicEFIPlus-0.8.11-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.11)
 
 MagicEFI Plus is a SwiftUI menu bar utility for physical EFI partitions on macOS 13.5 or later. The universal build contains x86_64 and arm64 code. Intel drive listing has been tested. Community members confirmed app launch on Apple Silicon with 0.8.6. External EFI detection on Apple Silicon still needs testing. The app is ad hoc signed and not notarized. If Gatekeeper blocks it, keep your security settings in place and use the Xcode project to build locally.
 
-## What changed since 0.8.7
+## Source code
+
+Browse [the SwiftUI menu and disk detection](Sources/MagicEFIPlus.swift), [EFI inspection and backups](Sources/EFIContents.swift), [translations](Languages) and [tests](Tests). The [Xcode project](MagicEFIPlus.xcodeproj) uses separate artwork. For a ready-to-build copy, download the complete Xcode project above.
+
+## Windows detection in 0.8.11
+
+MagicEFI Plus recognizes UFSD_NTFS and checks for Windows system files or a Windows Recovery partition on the same drive. Thanks to kgp for confirming the Windows icon on a Samsung 840 EVO with its EFI unmounted. Keep Drive icons set to Automatic to use detection.
+
+## Earlier drive icon improvements
 
 Some Linux and Windows drives still showed a generic EFI icon, and a cached APFS icon could hide a macOS installation. This release rechecks APFS system volumes, improves Windows and Linux detection and adds KGP’s Tux, Arch, Debian, Fedora, Mint and Ubuntu icons. Right-click a drive and choose **Drive icons** to override the artwork or restore **Automatic**. A GRUB folder is only a hint about the distribution.
 
@@ -39,7 +47,14 @@ With **Launch at login** enabled, the app starts when you sign in. **Check for u
 
 ## Build and tests
 
-Use the complete Xcode project linked above. GitHub’s automatically generated archives contain only the repository documentation. In the extracted project, run `bash build.sh` with Xcode 26 installed. The app is produced in `build/Build/Products/Release`.
+To build from a clone, copy the entire **Icons** folder from the complete 0.8.11 project linked above into the repository next to **Sources**. This includes Manta.icns and the drive artwork. With Xcode 26 installed, run these commands from the repository root.
+
+```sh
+bash build.sh
+build/Build/Products/Release/MagicEFIPlus.app/Contents/MacOS/MagicEFIPlus --test-windows
+```
+
+For the exact 0.8.11 sources, use the complete Xcode project linked above. GitHub generated the v0.8.11 tag archives before the source files were added to main.
 
 Run the fixture tests with `swiftc Sources/EFIContents.swift Tests/EFIContentsTests.swift -o /tmp/MagicEFIPlusTests && /tmp/MagicEFIPlusTests`. The tests use temporary sample folders and do not mount partitions.
 
