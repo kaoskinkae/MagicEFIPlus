@@ -18,6 +18,35 @@ import Foundation
         let c = EFIContents.inspect(root)
         precondition(c.hasConfig && c.loaders == ["OpenCore","Clover","Windows Boot Manager","GRUB","rEFInd"])
         precondition(c.linuxIcons == ["Ubuntu-orange"])
+        precondition(c.productName == nil)
+        let config = root.appendingPathComponent("EFI/OC/config.plist")
+        for (model, automatic) in [("iMac19,1",true),("iMac17,1",true),("iMacPro1,1",false),("iMac1,1",true),("invalid",true)] {
+            let platform: [String:Any] = ["Automatic":automatic,
+                "Generic":["SystemProductName":automatic ? model : "iMac20,2","SystemSerialNumber":"PRIVATE"],
+                "SMBIOS":["SystemProductName":automatic ? "iMac18,2" : model]]
+            let data = try PropertyListSerialization.data(fromPropertyList:["PlatformInfo":platform],format:automatic ? .xml : .binary,options:0)
+            try data.write(to: config)
+            var found = EFIContents.inspect(root)
+            precondition(found.productName == (model == "invalid" ? nil : model))
+            found.loaders[0] = "OpenCore 1.0.8"
+            precondition(found.displayLoaders[0] == "OpenCore 1.0.8" + (model == "invalid" ? "" : " · " + model))
+            precondition(found.displayLoaders[1] == "Clover")
+            let after = try Data(contentsOf:config)
+            precondition(data == after)
+        }
+        let usb = tmp.appendingPathComponent("USB EFI")
+        try fm.copyItem(at:root,to:usb)
+        for (disk, name) in [(root,"iMac19,1"),(usb,"iMac17,1")] {
+            let bytes = try PropertyListSerialization.data(fromPropertyList:["PlatformInfo":["Generic":["SystemProductName":name]]],format:.xml,options:0)
+            try bytes.write(to:disk.appendingPathComponent("EFI/OC/config.plist"))
+        }
+        precondition(EFIContents.inspect(usb).productName == "iMac17,1")
+        precondition(EFIContents.inspect(root).productName == "iMac19,1")
+        print("PASS independent internal and USB EFI folders")
+        try fm.removeItem(at:config)
+        precondition(EFIContents.inspect(root).productName == nil)
+        try write("OC/config.plist")
+        print("PASS: SMBIOS XML, binary, manual mode, missing and malformed configs, unchanged files")
         try write("fedora/grubx64.efi")
         precondition(EFIContents.inspect(root).linuxIcons == ["Ubuntu-orange","Fedora-blue"])
         if let location = CommandLine.arguments.dropFirst().first {

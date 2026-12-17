@@ -1,5 +1,11 @@
 # MagicEFI Plus release notes
 
+## 0.8.14 — Identify the Mac model on each EFI
+
+Mount an internal or USB EFI to see the configured SMBIOS model beside OpenCore. In the example below, both drives use OpenCore 1.0.8, but the internal SanDisk uses iMac19,1 and the USB stick uses iMac17,1.
+
+The app reads SystemProductName from EFI/OC/config.plist without changing it. The model describes the configuration on that partition, not necessarily the running Mac. No serial numbers are displayed. When a partition UUID is available, the last model can appear as cached after unmounting. Remount to refresh it. Missing or invalid models leave the original bootloader label intact.
+
 ## 0.8.13 — Stable build 28
 
 - Turn on **Glass appearance** in Settings for translucent drive rows. Classic is the default. Older systems use a material background. Reduce Transparency takes priority.

@@ -31,6 +31,28 @@ struct EFIContents {
         return name
     }
     var loaders = [String]()
+    var productName: String?
+    var displayLoaders: [String] {
+        loaders.map { label in
+            guard label.hasPrefix("OpenCore"), let productName else { return label }
+            return label + " · " + productName
+        }
+    }
+
+    private static func configuredModel(_ url: URL) -> String? {
+        typealias Dict = [String: Any]
+        let limit = 4 * 1024 * 1024
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: limit + 1), data.count <= limit,
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? Dict,
+              let platform = plist["PlatformInfo"] as? Dict else { return nil }
+        let manual = platform["Automatic"] as? Bool == false
+        let section = platform[manual ? "SMBIOS" : "Generic"] as? Dict
+        guard let model = (section?["SystemProductName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              model.wholeMatch(of: #/(?:iMacPro|iMac|MacBookPro|MacBookAir|MacBook|Macmini|MacPro|Mac|Xserve)[0-9]{1,3},[0-9]{1,3}/#) != nil else { return nil }
+        return model
+    }
     var hasFolder = false
     var hasConfig = false
     var free: Int64 = 0
@@ -54,7 +76,10 @@ struct EFIContents {
             return (try? item.resourceValues(forKeys:[.isRegularFileKey]).isRegularFile) == true
         }
         result.hasConfig = file("OC/config.plist")
-        if file("OC/OpenCore.efi") { result.loaders.append(loader("OpenCore",folder.appendingPathComponent("OC/OpenCore.efi"))) }
+        if file("OC/OpenCore.efi") {
+            result.loaders.append(loader("OpenCore",folder.appendingPathComponent("OC/OpenCore.efi")))
+            if result.hasConfig { result.productName = configuredModel(folder.appendingPathComponent("OC/config.plist")) }
+        }
         if let clover = ["CLOVER/CLOVERX64.efi","CLOVER/CLOVERIA32.efi"].first(where:file) {
             result.loaders.append(loader("Clover",folder.appendingPathComponent(clover)))
         }

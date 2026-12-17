@@ -102,6 +102,10 @@ struct Drive: Identifiable {
     var label = "EFI"
     var space = [(String,Int64)]()
     var previousLoader = ""
+    var previousModel = ""
+    var cachedLabel: String {
+        previousLoader + (previousModel.isEmpty || !previousLoader.hasPrefix("OpenCore") ? "" : " · " + previousModel)
+    }
     var overrideIcon = ""
     var icon: String { !overrideIcon.isEmpty ? overrideIcon : kind.isEmpty ? (external ? "EFI-blue" : "EFI-silver") : kind }
 }
@@ -133,10 +137,16 @@ enum Disks {
         let prefs = UserDefaults.standard
         guard drive.mounted else {
             drive.oc = !drive.uuid.isEmpty && prefs.bool(forKey:key)
-            if !drive.uuid.isEmpty { drive.previousLoader = prefs.string(forKey:"previousLoader."+drive.uuid) ?? "" }
+            if !drive.uuid.isEmpty {
+                drive.previousLoader = prefs.string(forKey:"previousLoader."+drive.uuid) ?? ""
+                drive.previousModel = prefs.string(forKey:"previousModel."+drive.uuid) ?? ""
+            }
             return
         }
         drive.contents = EFIContents.inspect(URL(fileURLWithPath:drive.mount))
+        if !drive.uuid.isEmpty {
+            prefs.set(drive.contents.productName, forKey:"previousModel."+drive.uuid)
+        }
         let file = URL(fileURLWithPath: drive.mount).appendingPathComponent("EFI/OC/OpenCore.efi")
         do {
             drive.oc = try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true
@@ -326,7 +336,7 @@ enum Disks {
     }
 }
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.13"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.14"
     struct Release: Decodable {
         let tag_name: String
         let draft: Bool
@@ -573,7 +583,8 @@ struct MainView: View {
         if d.contents.readOnly {lines.append(tr("Read-only"))}
         if d.contents.total > 0 { lines.append("EFI · "+tr("Free")+" · "+d.contents.available+" / "+ByteCountFormatter.string(fromByteCount:d.contents.total,countStyle:.file)) }
         if isBoot(d) {lines.append(tr("Boot EFI"))}
-        if d.mounted {lines += d.contents.loaders}
+        if d.mounted {lines += d.contents.displayLoaders}
+        else if !d.previousLoader.isEmpty {lines.append(d.cachedLabel+" · "+tr("cached"))}
         else if d.oc {lines.append("OpenCore · "+tr("cached"))}
         alert.informativeText = lines.filter{!$0.isEmpty}.joined(separator:"\n")
         NSApp.activate(ignoringOtherApps:true)
@@ -721,10 +732,10 @@ struct MainView: View {
                     Text(d.id).monospacedDigit().foregroundStyle(.secondary)
                     if d.contents.readOnly { Image(systemName:"lock.fill").help(tr("Read-only")) }
                     if !d.contents.loaders.isEmpty {
-                        Text(d.contents.loaders.joined(separator:" · ")).foregroundStyle(d.oc ? Color.green : Color.primary).bold()
-                            .help(d.contents.loaders.joined(separator:" · "))
+                        Text(d.contents.displayLoaders.joined(separator:" · ")).foregroundStyle(d.oc ? Color.green : Color.primary).bold()
+                            .help(d.contents.displayLoaders.joined(separator:" · "))
                     } else if !d.mounted && !d.previousLoader.isEmpty {
-                        Text(d.previousLoader+" · "+tr("cached")).foregroundStyle(d.oc ? Color.green : Color.secondary).bold()
+                        Text(d.cachedLabel+" · "+tr("cached")).help(d.cachedLabel+" · "+tr("cached")).foregroundStyle(d.oc ? Color.green : Color.secondary).bold()
                     } else if d.oc {
                         Text(d.mounted ? "OpenCore" : "OpenCore · " + tr("cached")).foregroundStyle(.green).bold()
                     } else {
@@ -1227,7 +1238,7 @@ private struct DesktopCredits: View {
             RunLoop.main.run()
         }
         if CommandLine.arguments.contains("--test-release") {
-            guard ReleaseCheck.newer("v0.8.14"), !ReleaseCheck.newer("v0.8.13"), !ReleaseCheck.newer("v0.8.12"), !ReleaseCheck.newer("v0.8.11"), !ReleaseCheck.newer("v0.8.10"), !ReleaseCheck.newer("v0.8.9"), !ReleaseCheck.newer("v0.8.8"), !ReleaseCheck.newer("v0.8.7"), !ReleaseCheck.newer("v0.8.6"), !ReleaseCheck.newer("v0.9.0-beta"),
+            guard ReleaseCheck.newer("v0.8.15"), !ReleaseCheck.newer("v0.8.14"), !ReleaseCheck.newer("v0.8.13"), !ReleaseCheck.newer("v0.8.12"), !ReleaseCheck.newer("v0.8.11"), !ReleaseCheck.newer("v0.8.10"), !ReleaseCheck.newer("v0.8.9"), !ReleaseCheck.newer("v0.8.8"), !ReleaseCheck.newer("v0.8.7"), !ReleaseCheck.newer("v0.8.6"), !ReleaseCheck.newer("v0.9.0-beta"),
                   !ReleaseCheck.newer("v0.6.2-beta"), !ReleaseCheck.newer("v0.8.6-beta"),
                   !ReleaseCheck.newer("invalid") else {exit(1)}
             Task {
