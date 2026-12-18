@@ -79,20 +79,17 @@ The universal app is built in `build/Build/Products/Release/`. The Windows detec
 
 Run the fixture tests with `swiftc Sources/EFIContents.swift Tests/EFIContentsTests.swift -o /tmp/MagicEFIPlusTests && /tmp/MagicEFIPlusTests`. The tests use temporary sample folders and do not mount partitions.
 
-## Contributors
+## Contributors · 3
 
-- **[kaoskinkae](https://github.com/kaoskinkae)** — Original ideas for MagicEFI Plus, design decisions and hardware testing.
-- **[OpenAI Codex](https://openai.com/codex/)** — SwiftUI implementation, debugging and automated tests.
-- **[KGP (kgp-macPro)](https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack)** — Drive icon design and artwork.
+| | Contributor | Contribution |
+|:---:|:---|:---|
+| <a href="https://github.com/kaoskinkae"><img src="https://github.com/kaoskinkae.png?size=96" width="44" height="44" alt=""></a> | **[kaoskinkae](https://github.com/kaoskinkae)** | Created MagicEFI Plus, designed the interface and tested it on real hardware. |
+| <a href="https://github.com/kgp-macPro"><img src="https://github.com/kgp-macPro.png?size=96" width="44" height="44" alt=""></a> | **[KGP](https://github.com/kgp-macPro)** | Designed the drive icons in the [Tahoe Drive Icons Pack](https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack). |
+| <a href="https://openai.com/codex/"><img src="https://github.com/openai.png?size=96" width="44" height="44" alt="OpenAI"></a> | **[OpenAI Codex](https://openai.com/codex/)** | AI coding assistant used for SwiftUI development, debugging and automated tests. |
 
-## Credits
+## Original idea
 
-- Original MagicEFI creator — [plvxt](https://plvxt.github.io/magicefi/)
-- Drive icon designer — [KGP (kgp-macPro)](https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack). Original artwork with embedded editing metadata removed, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial use.
-- MagicEFI Plus creator — [kaoskinkae](https://github.com/kaoskinkae)
-
-Independent SwiftUI implementation. No original MagicEFI code or artwork is included.
-
+Special thanks to **[plvxt](https://plvxt.github.io/magicefi/)** for the original idea and for creating **MagicEFI**, the app that inspired MagicEFI Plus. MagicEFI Plus was built independently in SwiftUI and includes no code or artwork from the original app.
 
 ## Licensing
 
