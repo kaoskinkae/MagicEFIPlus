@@ -4,6 +4,8 @@
 
 # MagicEFI Plus 0.8.15
 
+<a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="32" height="32" align="middle" alt="SwiftUI"> <strong>Разработано с помощью SwiftUI</strong></a>
+
 [**Скачать универсальное приложение**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Проект Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Описание выпуска](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
 
 Управляйте разделами EFI из строки меню macOS 13.5 и новее. Универсальная сборка для Intel и Apple Silicon предназначена прежде всего для Hackintosh и Mac с Intel. Обнаружение внешних EFI на Apple Silicon требует проверки. Приложение имеет подпись ad hoc и не прошло нотариальную проверку Apple.

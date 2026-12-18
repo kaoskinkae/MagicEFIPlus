@@ -4,6 +4,8 @@
 
 # MagicEFI Plus 0.8.15
 
+<a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="32" height="32" align="middle" alt="SwiftUI"> <strong>Mit SwiftUI entwickelt</strong></a>
+
 [**Universelle App laden**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Xcode-Projekt](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Versionshinweise](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
 
 Verwalte EFI-Partitionen direkt über die Menüleiste ab macOS 13.5. Die Universal-App enthält Intel- und Apple-Silicon-Code. Sie ist vor allem für Hackintosh und Intel-Macs gedacht. Die Erkennung externer EFI-Partitionen auf Apple Silicon muss noch getestet werden. Die App ist ad hoc signiert und nicht notarisiert.

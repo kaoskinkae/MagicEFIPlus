@@ -4,6 +4,8 @@
 
 # MagicEFI Plus 0.8.15
 
+<a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="32" height="32" align="middle" alt="SwiftUI"> <strong>Built with SwiftUI</strong></a>
+
 [**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
 
 MagicEFI Plus is a SwiftUI menu bar utility for physical EFI partitions on macOS 13.5 or later. The universal build contains x86_64 and arm64 code. Intel drive listing has been tested. Community members confirmed app launch on Apple Silicon with 0.8.6. External EFI detection on Apple Silicon still needs testing. The app is ad hoc signed and not notarized. If Gatekeeper blocks it, keep your security settings in place and use the Xcode project to build locally.

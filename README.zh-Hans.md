@@ -4,6 +4,8 @@
 
 # MagicEFI Plus 0.8.15
 
+<a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="32" height="32" align="middle" alt="SwiftUI"> <strong>使用 SwiftUI 构建</strong></a>
+
 [**下载通用版应用**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Xcode 项目](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [发行说明](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
 
 在 macOS 13.5 及以上版本的菜单栏中管理 EFI 分区。通用版包含 Intel 和 Apple Silicon 两种架构，主要面向黑苹果和 Intel Mac。Apple Silicon 上的外置 EFI 检测仍需测试。应用采用临时签名，未经 Apple 公证。
