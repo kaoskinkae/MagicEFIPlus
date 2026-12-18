@@ -4,27 +4,32 @@
 
 # MagicEFI Plus 0.8.15
 
-<a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="32" height="32" align="middle" alt="SwiftUI"> <strong>Développé avec SwiftUI</strong></a>
+Gérez les partitions EFI internes et USB depuis la barre des menus de macOS.
 
-[**Télécharger l’application universelle**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Projet Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Notes de version](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
+[**Télécharger l’application universelle**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Historique](CHANGELOG.md) · [Signaler un problème](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
-Gérez vos partitions EFI dans la barre des menus de macOS 13.5 ou version ultérieure. L’application universelle fonctionne sur Intel et Apple Silicon. Elle vise surtout les Hackintosh et les Mac Intel. La détection des EFI externes sur Apple Silicon reste à tester. Signature ad hoc, sans notarisation.
-
-Quittez la version précédente, décompressez le ZIP et déplacez l’application dans Applications. Ouvrez-la et cliquez sur la raie manta. Les réglages proposent huit langues, l’effet Glass et les détails des disques. Après dix secondes de fermeture, le menu revient aux disques.
-
-## 0.8.14 · Identifier chaque EFI
-
-Montez une EFI pour voir le modèle défini dans EFI/OC/config.plist. Le SanDisk et la clé USB utilisent OpenCore 1.0.8, mais leurs modèles sont iMac19,1 et iMac17,1. Le fichier reste intact et les numéros de série restent masqués. Sans modèle valide, seul le chargeur apparaît. Remontez la partition pour actualiser la valeur en cache.
+<a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="24" height="24" align="middle" alt="SwiftUI"> <strong>Développé avec SwiftUI</strong></a> · macOS 13.5+ · Intel / Apple Silicon
 
 ![OpenCore · iMac19,1 · iMac17,1](Screenshots/SMBIOS.png)
 
+## Premiers pas
+
+Quittez la version précédente, décompressez le ZIP et déplacez l’application dans Applications. Ouvrez-la et cliquez sur la raie manta. Les réglages proposent huit langues, l’effet Glass et les détails des disques. Après dix secondes de fermeture, le menu revient aux disques.
+
+Gérez vos partitions EFI dans la barre des menus de macOS 13.5 ou version ultérieure. L’application universelle fonctionne sur Intel et Apple Silicon. Elle vise surtout les Hackintosh et les Mac Intel. La détection des EFI externes sur Apple Silicon reste à tester. Signature ad hoc, sans notarisation.
+
+## Mises à jour
+
+Par défaut, la recherche de mises à jour se fait au lancement. Depuis la version 0.8.15, cliquez sur l’alerte pour enregistrer le ZIP vérifié dans Téléchargements sans ouvrir le navigateur. L’installation reste manuelle.
+
+<details>
+<summary>Identifier chaque EFI</summary>
+
+Montez une EFI pour voir le modèle défini dans EFI/OC/config.plist. Le SanDisk et la clé USB utilisent OpenCore 1.0.8, mais leurs modèles sont iMac19,1 et iMac17,1. Le fichier reste intact et les numéros de série restent masqués. Sans modèle valide, seul le chargeur apparaît. Remontez la partition pour actualiser la valeur en cache.
+
 Un clic droit permet de monter en lecture seule, de gérer les favoris, de choisir les icônes et de sauvegarder le dossier EFI au format ZIP ailleurs que sur la partition. Gardez cette archive privée, car elle peut contenir des identifiants. La commande rouge ⏏ démonte uniquement la partition EFI. Éjectez le périphérique avant de le débrancher.
 
-## Détection et mises à jour
-
 Le badge USB indique la connexion. Le mode automatique reconnaît macOS, Windows (dont UFSD_NTFS) et Linux. Le drapeau bleu signale le chemin de démarrage détecté. Un point orange indique une mise à jour disponible pour une version reconnue d’OpenCore ou de Clover. L’application ne les installe jamais.
-
-Vous pouvez activer le lancement à l’ouverture de session et les crédits animés. Ils apparaissent après sept secondes et se ferment dix secondes plus tard. La recherche de mises à jour de l’application est activée par défaut. Le téléchargement est manuel.
 
 | Disques | Réglages et crédits |
 | --- | --- |
@@ -32,7 +37,10 @@ Vous pouvez activer le lancement à l’ouverture de session et les crédits ani
 
 [Galerie des icônes](Icons/README.md)
 
-## Compilation et tests
+</details>
+
+<details>
+<summary>Compilation et tests</summary>
 
 Décompressez le projet et ouvrez MagicEFIPlus.xcodeproj dans Xcode 26 ou exécutez ces commandes dans le dossier du projet.
 
@@ -41,6 +49,8 @@ bash build.sh
 bash Tests/ReleaseChecks.sh
 build/Build/Products/Release/MagicEFIPlus.app/Contents/MacOS/MagicEFIPlus --test-windows
 ```
+
+</details>
 
 ## Contributeurs · 3
 

@@ -4,27 +4,32 @@
 
 # MagicEFI Plus 0.8.15
 
-<a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="32" height="32" align="middle" alt="SwiftUI"> <strong>Desarrollado con SwiftUI</strong></a>
+Gestiona las particiones EFI de discos internos y USB desde la barra de menús de macOS.
 
-[**Descargar aplicación universal**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Proyecto de Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Notas de la versión](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
+[**Descargar aplicación universal**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Historial](CHANGELOG.md) · [Informar de un error](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
-Gestiona las particiones EFI desde la barra de menús de macOS 13.5 o posterior. La aplicación universal incluye Intel y Apple Silicon. Está pensada principalmente para Hackintosh y Mac Intel. La detección de EFI externas en Apple Silicon aún requiere pruebas. La firma es ad hoc y la aplicación no está notarizada.
-
-Cierra la versión anterior, descomprime el ZIP y arrastra la aplicación a Aplicaciones. Abre MagicEFI Plus y pulsa la mantarraya. En Ajustes puedes elegir entre ocho idiomas, activar Glass y mostrar detalles. Tras cerrar el menú durante diez segundos volverás a Discos.
-
-## 0.8.14 · Identifica cada EFI
-
-Monta la EFI para ver el modelo configurado en su archivo EFI/OC/config.plist. El SanDisk y el USB usan OpenCore 1.0.8, pero uno está configurado como iMac19,1 y el otro como iMac17,1. El archivo queda intacto. No se muestran números de serie. Si falta el modelo, verás solo el gestor. Vuelve a montar la EFI para actualizar el dato guardado.
+<a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="24" height="24" align="middle" alt="SwiftUI"> <strong>Desarrollado con SwiftUI</strong></a> · macOS 13.5+ · Intel / Apple Silicon
 
 ![OpenCore · iMac19,1 · iMac17,1](Screenshots/SMBIOS.png)
 
+## Primeros pasos
+
+Cierra la versión anterior, descomprime el ZIP y arrastra la aplicación a Aplicaciones. Abre MagicEFI Plus y pulsa la mantarraya. En Ajustes puedes elegir entre ocho idiomas, activar Glass y mostrar detalles. Tras cerrar el menú durante diez segundos volverás a Discos.
+
+Gestiona las particiones EFI desde la barra de menús de macOS 13.5 o posterior. La aplicación universal incluye Intel y Apple Silicon. Está pensada principalmente para Hackintosh y Mac Intel. La detección de EFI externas en Apple Silicon aún requiere pruebas. La firma es ad hoc y la aplicación no está notarizada.
+
+## Actualizaciones
+
+La aplicación busca actualizaciones al abrirse por defecto. Desde la 0.8.15, pulsa el aviso para guardar el ZIP verificado en Descargas sin abrir el navegador. La instalación es manual.
+
+<details>
+<summary>Identifica cada EFI</summary>
+
+Monta la EFI para ver el modelo configurado en su archivo EFI/OC/config.plist. El SanDisk y el USB usan OpenCore 1.0.8, pero uno está configurado como iMac19,1 y el otro como iMac17,1. El archivo queda intacto. No se muestran números de serie. Si falta el modelo, verás solo el gestor. Vuelve a montar la EFI para actualizar el dato guardado.
+
 Con el botón derecho puedes montar en modo de solo lectura, marcar favoritos, elegir iconos o crear una copia ZIP fuera de la EFI. Guarda la copia en privado porque puede contener identificadores. Para desmontar, pulsa ⏏ Desmontar EFI. Expulsa el dispositivo por separado antes de desconectarlo.
 
-## Detección y actualizaciones
-
 La etiqueta USB identifica la conexión. En modo automático se reconocen volúmenes de macOS, Windows (incluido UFSD_NTFS) y Linux. El indicador azul señala una coincidencia con la ruta de arranque. Un punto naranja avisa de nuevas versiones de OpenCore o Clover cuando se reconoce la versión instalada. La aplicación nunca instala esos gestores.
-
-Puedes activar el arranque de la aplicación al iniciar sesión y los créditos animados, que aparecen siete segundos después de iniciar sesión y se cierran a los diez. La comprobación de versiones de la aplicación está activada por defecto. La descarga es manual.
 
 | Discos | Ajustes y créditos |
 | --- | --- |
@@ -32,7 +37,10 @@ Puedes activar el arranque de la aplicación al iniciar sesión y los créditos 
 
 [Galería de iconos](Icons/README.md)
 
-## Compilación y pruebas
+</details>
+
+<details>
+<summary>Compilación y pruebas</summary>
 
 Extrae el proyecto y abre MagicEFIPlus.xcodeproj con Xcode 26 o ejecuta estos comandos desde la carpeta del proyecto.
 
@@ -41,6 +49,8 @@ bash build.sh
 bash Tests/ReleaseChecks.sh
 build/Build/Products/Release/MagicEFIPlus.app/Contents/MacOS/MagicEFIPlus --test-windows
 ```
+
+</details>
 
 ## Colaboradores · 3
 
