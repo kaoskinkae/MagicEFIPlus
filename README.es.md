@@ -10,6 +10,8 @@ Gestiona las particiones EFI de discos internos y USB desde la barra de menús d
 
 [Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Historial](CHANGELOG.md) · [Informar de un error](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
+**[Comparar herramientas para montar EFI →](COMPARISON.es.md)**
+
 <a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="24" height="24" align="middle" alt="SwiftUI"> <strong>Desarrollado con SwiftUI</strong></a> · macOS 13.5+ · Intel / Apple Silicon
 
 ![OpenCore · iMac19,1 · iMac17,1](Screenshots/SMBIOS.png)

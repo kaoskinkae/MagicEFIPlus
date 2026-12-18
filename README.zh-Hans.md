@@ -10,6 +10,8 @@
 
 [Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [更新日志](CHANGELOG.md) · [报告问题](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
+**[EFI 挂载工具对比 →](COMPARISON.zh-Hans.md)**
+
 <a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="24" height="24" align="middle" alt="SwiftUI"> <strong>使用 SwiftUI 构建</strong></a> · macOS 13.5+ · Intel / Apple Silicon
 
 ![OpenCore · iMac19,1 · iMac17,1](Screenshots/SMBIOS.png)
