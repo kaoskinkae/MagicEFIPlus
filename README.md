@@ -1,5 +1,7 @@
 ![MagicEFI Plus by kaoskinkae](Screenshots/Header.png)
 
+**🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
+
 # MagicEFI Plus 0.8.14
 
 [**Download the universal app**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.14/MagicEFIPlus-0.8.14-Universal.zip) · [**Download the complete Xcode project**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.14/MagicEFIPlus-0.8.14-Source.zip) · [Release notes](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.14)
