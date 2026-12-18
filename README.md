@@ -79,6 +79,8 @@ The universal app is built in `build/Build/Products/Release/`. The Windows detec
 
 Run the fixture tests with `swiftc Sources/EFIContents.swift Tests/EFIContentsTests.swift -o /tmp/MagicEFIPlusTests && /tmp/MagicEFIPlusTests`. The tests use temporary sample folders and do not mount partitions.
 
+[View the drive icon gallery](Icons/README.md)
+
 ## Contributors · 3
 
 | | Contributor | Contribution |
