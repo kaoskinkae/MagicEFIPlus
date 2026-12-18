@@ -335,8 +335,64 @@ enum Disks {
         _ = try run(args,admin:true)
     }
 }
+import CryptoKit
+
+enum DirectUpdate {
+    struct Metadata: Decodable {
+        let tag_name: String
+        let draft, prerelease: Bool
+        let assets: [Asset]
+    }
+    struct Asset: Decodable {
+        let name: String
+        let size: Int
+        let digest: String?
+    }
+    static func save(_ tag: String, in folder: URL) async throws -> URL {
+        guard ReleaseCheck.rank(tag) != nil else { throw URLError(.badURL) }
+        let repo = "kaoskinkae/MagicEFIPlus"
+        let api = URL(string:"https://api.github.com/repos/\(repo)/releases/tags/\(tag)")!
+        let session = URLSession(configuration:.ephemeral)
+        defer { session.invalidateAndCancel() }
+        var request = URLRequest(url:api, cachePolicy:.reloadIgnoringLocalCacheData, timeoutInterval:20)
+        request.setValue("MagicEFIPlus", forHTTPHeaderField:"User-Agent")
+        let (json, response) = try await session.data(for:request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let release = try JSONDecoder().decode(Metadata.self, from:json)
+        let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        guard release.tag_name == tag, !release.draft, !release.prerelease,
+              let asset = release.assets.first(where: {
+                  $0.name.hasPrefix("MagicEFIPlus-"+version+"-") &&
+                  $0.name.wholeMatch(of:#/MagicEFIPlus-[0-9]+\.[0-9]+\.[0-9]+-(build[0-9]+-)?Universal\.zip/#) != nil
+              }), (1...268435456).contains(asset.size), let digest = asset.digest else {
+            throw URLError(.cannotParseResponse)
+        }
+        let url = URL(string:"https://github.com/\(repo)/releases/download/\(tag)/\(asset.name)")!
+        let (temporary, result) = try await session.download(from:url)
+        defer { try? FileManager.default.removeItem(at:temporary) }
+        guard (result as? HTTPURLResponse)?.statusCode == 200, result.url?.scheme == "https",
+              try temporary.resourceValues(forKeys:[.fileSizeKey]).fileSize == asset.size else {
+            throw URLError(.badServerResponse)
+        }
+        let data = try Data(contentsOf:temporary, options:.mappedIfSafe)
+        guard data.starts(with:[80,75,3,4]),
+              "sha256:" + SHA256.hash(data:data).map({String(format:"%02x",$0)}).joined() == digest else {
+            throw URLError(.cannotDecodeContentData)
+        }
+        let target = folder.appendingPathComponent(asset.name)
+        for i in 0...99 {
+            let file = i == 0 ? target : folder.appendingPathComponent(String(asset.name.dropLast(4))+" (\(i)).zip")
+            do {
+                try FileManager.default.moveItem(at:temporary,to:file)
+                return file
+            } catch CocoaError.fileWriteFileExists { continue }
+        }
+        throw CocoaError(.fileWriteFileExists)
+    }
+}
+
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.14"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.15"
     struct Release: Decodable {
         let tag_name: String
         let draft: Bool
@@ -440,7 +496,22 @@ private struct LoaderDot: View {
     @Published var failed = false
     @Published var latestTag = ""
     var available: Bool { ReleaseCheck.newer(latestTag) }
-    static let releases = URL(string:"https://github.com/kaoskinkae/MagicEFIPlus/releases/latest")!
+    @Published var downloading = false
+    @Published var downloaded = ""
+    @Published var downloadError = ""
+    func download(_ tag:String) {
+        guard ReleaseCheck.newer(tag), !downloading, downloaded != tag else { return }
+        downloading = true
+        downloadError = ""
+        Task {
+            defer { downloading = false }
+            do {
+                let folder = try FileManager.default.url(for:.downloadsDirectory, in:.userDomainMask, appropriateFor:nil, create:true)
+                _ = try await DirectUpdate.save(tag, in:folder)
+                downloaded = tag
+            } catch { downloadError = tag }
+        }
+    }
     private var automatic: Bool { UserDefaults.standard.object(forKey:"checkAtLaunch") as? Bool ?? true }
     private var retry: Task<Void,Never>?
     func start() {
@@ -476,6 +547,7 @@ private struct LoaderDot: View {
         do {
             guard try await center.requestAuthorization(options:[.alert,.sound]) else {return}
             let content = UNMutableNotificationContent()
+            content.userInfo = ["tag":tag]
             content.title = "MagicEFI Plus · " + tag
             content.body = Languages.value("Update available",prefs.string(forKey:"language") ?? "auto")
             content.sound = .default
@@ -488,7 +560,7 @@ private struct LoaderDot: View {
     }
     nonisolated func userNotificationCenter(_ center:UNUserNotificationCenter,didReceive response:UNNotificationResponse,withCompletionHandler completion:@escaping ()->Void) {
         Task { @MainActor in
-            if response.actionIdentifier == UNNotificationDefaultActionIdentifier { NSWorkspace.shared.open(Self.releases) }
+            if response.actionIdentifier == UNNotificationDefaultActionIdentifier { self.download(response.notification.request.content.userInfo["tag"] as? String ?? self.latestTag) }
             completion()
         }
     }
@@ -819,12 +891,19 @@ struct MainView: View {
                 } label: { Image(systemName: settings ? "chevron.backward" : "gearshape") }
                 .help(settings ? tr("Back to drives") : tr("Settings and credits"))
             }.buttonStyle(.borderless).padding(.horizontal,5)
-            if updates.available, let url = URL(string:"https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/"+updates.latestTag) {
-                Link(destination:url) {
-                    Label(tr("Update available")+" · "+updates.latestTag,systemImage:"arrow.down.circle.fill")
-                        .font(.callout.bold()).frame(maxWidth:.infinity).padding(.vertical,6)
-                        .background(Color.accentColor.opacity(0.12),in:RoundedRectangle(cornerRadius:8))
-                }
+            if updates.available {
+                let done = updates.downloaded == updates.latestTag
+                let failed = updates.downloadError == updates.latestTag
+                Button { updates.download(updates.latestTag) } label: {
+                    HStack {
+                        if updates.downloading { ProgressView().controlSize(.small) }
+                        else { Image(systemName:done ? "checkmark.circle.fill" : "arrow.down.circle.fill") }
+                        Text(tr(updates.downloading ? "Downloading…" : done ? "Saved to Downloads" : failed ? "Download failed · Retry" : "Update available")+" · "+updates.latestTag)
+                    }
+                    .font(.callout.bold()).frame(maxWidth:.infinity).padding(.vertical,6)
+                    .foregroundStyle(done ? Color.green : failed ? Color.orange : Color.accentColor)
+                    .background(Color.accentColor.opacity(0.12),in:RoundedRectangle(cornerRadius:8))
+                }.buttonStyle(.plain).disabled(updates.downloading || done)
             }
             if settings {
                 ScrollView {
@@ -1238,7 +1317,7 @@ private struct DesktopCredits: View {
             RunLoop.main.run()
         }
         if CommandLine.arguments.contains("--test-release") {
-            guard ReleaseCheck.newer("v0.8.15"), !ReleaseCheck.newer("v0.8.14"), !ReleaseCheck.newer("v0.8.13"), !ReleaseCheck.newer("v0.8.12"), !ReleaseCheck.newer("v0.8.11"), !ReleaseCheck.newer("v0.8.10"), !ReleaseCheck.newer("v0.8.9"), !ReleaseCheck.newer("v0.8.8"), !ReleaseCheck.newer("v0.8.7"), !ReleaseCheck.newer("v0.8.6"), !ReleaseCheck.newer("v0.9.0-beta"),
+            guard ReleaseCheck.newer("v0.8.16"), !ReleaseCheck.newer("v0.8.15"), !ReleaseCheck.newer("v0.8.14"), !ReleaseCheck.newer("v0.8.13"), !ReleaseCheck.newer("v0.8.12"), !ReleaseCheck.newer("v0.8.11"), !ReleaseCheck.newer("v0.8.10"), !ReleaseCheck.newer("v0.8.9"), !ReleaseCheck.newer("v0.8.8"), !ReleaseCheck.newer("v0.8.7"), !ReleaseCheck.newer("v0.8.6"), !ReleaseCheck.newer("v0.9.0-beta"),
                   !ReleaseCheck.newer("v0.6.2-beta"), !ReleaseCheck.newer("v0.8.6-beta"),
                   !ReleaseCheck.newer("invalid") else {exit(1)}
             Task {
@@ -1254,7 +1333,7 @@ private struct DesktopCredits: View {
             for code in Languages.codes {
                 let b = Languages.bundles[Languages.index(code)]
                 guard let url = b?.url(forResource:"Localizable",withExtension:"strings"),
-                      let t = NSDictionary(contentsOf:url), t.count == 57 else {print("Missing",code);exit(1)}
+                      let t = NSDictionary(contentsOf:url), t.count == 60 else {print("Missing",code);exit(1)}
                 print(code,Languages.value("Language",code),Languages.value("MagicEFI Plus creator",code))
             }
             let sample = "01234567-89AB-CDEF-0123-456789ABCDEF"

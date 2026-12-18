@@ -2,9 +2,9 @@
 
 [🇬🇧 English](README.md) · **🇪🇸 Español** · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.14
+# MagicEFI Plus 0.8.15
 
-[**Descargar aplicación universal**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.14/MagicEFIPlus-0.8.14-Universal.zip) · [Proyecto de Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.14/MagicEFIPlus-0.8.14-Source.zip) · [Notas de la versión](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.14)
+[**Descargar aplicación universal**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Proyecto de Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Notas de la versión](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
 
 Gestiona las particiones EFI desde la barra de menús de macOS 13.5 o posterior. La aplicación universal incluye Intel y Apple Silicon. Está pensada principalmente para Hackintosh y Mac Intel. La detección de EFI externas en Apple Silicon aún requiere pruebas. La firma es ad hoc y la aplicación no está notarizada.
 

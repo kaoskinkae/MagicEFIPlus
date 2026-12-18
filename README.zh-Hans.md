@@ -2,9 +2,9 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · **🇨🇳 简体中文**
 
-# MagicEFI Plus 0.8.14
+# MagicEFI Plus 0.8.15
 
-[**下载通用版应用**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.14/MagicEFIPlus-0.8.14-Universal.zip) · [Xcode 项目](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.14/MagicEFIPlus-0.8.14-Source.zip) · [发行说明](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.14)
+[**下载通用版应用**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Xcode 项目](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [发行说明](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
 
 在 macOS 13.5 及以上版本的菜单栏中管理 EFI 分区。通用版包含 Intel 和 Apple Silicon 两种架构，主要面向黑苹果和 Intel Mac。Apple Silicon 上的外置 EFI 检测仍需测试。应用采用临时签名，未经 Apple 公证。
 

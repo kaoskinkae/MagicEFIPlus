@@ -1,5 +1,9 @@
 # MagicEFI Plus release notes
 
+## 0.8.15 — Direct update downloads
+
+Starting with 0.8.15, click the update banner or notification to download the universal ZIP directly to Downloads. MagicEFI Plus checks its size and SHA-256 digest and preserves existing files. Installation remains manual. Earlier versions still open GitHub for this update.
+
 ## 0.8.14 — Identify the Mac model on each EFI
 
 Mount an internal or USB EFI to see the configured SMBIOS model beside OpenCore. In the example below, both drives use OpenCore 1.0.8, but the internal SanDisk uses iMac19,1 and the USB stick uses iMac17,1.

@@ -2,9 +2,9 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · **🇷🇺 Русский** · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.14
+# MagicEFI Plus 0.8.15
 
-[**Скачать универсальное приложение**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.14/MagicEFIPlus-0.8.14-Universal.zip) · [Проект Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.14/MagicEFIPlus-0.8.14-Source.zip) · [Описание выпуска](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.14)
+[**Скачать универсальное приложение**](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip) · [Проект Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Описание выпуска](https://github.com/kaoskinkae/MagicEFIPlus/releases/tag/v0.8.15)
 
 Управляйте разделами EFI из строки меню macOS 13.5 и новее. Универсальная сборка для Intel и Apple Silicon предназначена прежде всего для Hackintosh и Mac с Intel. Обнаружение внешних EFI на Apple Silicon требует проверки. Приложение имеет подпись ad hoc и не прошло нотариальную проверку Apple.
 
