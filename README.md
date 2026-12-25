@@ -2,13 +2,13 @@
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.15
+# MagicEFI Plus 0.8.16
 
 Manage internal and USB EFI partitions from the macOS menu bar.
 
-[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip)
+[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.16/MagicEFIPlus-0.8.16-build31-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.16/MagicEFIPlus-0.8.16-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Compare EFI mounting tools →](COMPARISON.md)**
 
@@ -26,7 +26,7 @@ Designed primarily for Hackintosh and Intel Macs. App launch has been confirmed 
 
 ## Updates
 
-Update checks run at launch by default. From 0.8.15, click the alert to save the verified ZIP to Downloads without opening a browser. Install it manually.
+MagicEFI Plus checks at launch and every 24 hours while running. Enable “Download ZIP automatically” in Settings to save stable updates to Downloads after size and SHA-256 verification. By default, click the alert to download. Click “Install and relaunch” to replace the app in a writable folder without logging out. A hidden .MagicEFIPlus-… folder keeps the previous copy. Upgrading from 0.8.15 requires one manual installation. This option only applies to MagicEFI Plus.
 
 <details>
 <summary>Drives, OpenCore and backups</summary>

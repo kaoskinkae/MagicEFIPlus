@@ -34,7 +34,8 @@
 "Original MagicEFI creator" = "Criadora do MagicEFI original";
 "Drive icons" = "Ícones de disco";
 "MagicEFI Plus creator" = "Criador do MagicEFI Plus";
-"Check for updates at launch" = "Buscar atualizações ao iniciar";
+"Check for updates at launch" = "Verificar ao iniciar e diariamente";
+"Download ZIP automatically" = "Baixar ZIP automaticamente";
 "Check for updates" = "Buscar atualizações";
 "Checking…" = "Buscando…";
 "Up to date" = "Atualizado";
@@ -58,3 +59,4 @@
 "Downloading…" = "Baixando…";
 "Saved to Downloads" = "Salvo em Downloads";
 "Download failed · Retry" = "Falha · Tentar novamente";
+"Install and relaunch" = "Instalar e reabrir";

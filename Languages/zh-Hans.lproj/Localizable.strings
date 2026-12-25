@@ -34,7 +34,8 @@
 "Original MagicEFI creator" = "MagicEFI 原作者";
 "Drive icons" = "磁盘图标";
 "MagicEFI Plus creator" = "MagicEFI Plus 作者";
-"Check for updates at launch" = "启动时检查更新";
+"Check for updates at launch" = "启动时及每天检查更新";
+"Download ZIP automatically" = "自动下载 ZIP";
 "Check for updates" = "检查更新";
 "Checking…" = "正在检查…";
 "Up to date" = "已是最新版本";
@@ -58,3 +59,4 @@
 "Downloading…" = "正在下载…";
 "Saved to Downloads" = "已保存到下载文件夹";
 "Download failed · Retry" = "下载失败 · 重试";
+"Install and relaunch" = "安装并重新启动";

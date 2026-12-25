@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · **🇷🇺 Русский** · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.15
+# MagicEFI Plus 0.8.16
 
 Управляйте разделами EFI на внутренних и USB-дисках из строки меню macOS.
 
-[![Скачать универсальное приложение](Screenshots/Download-ru.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip)
+[![Скачать универсальное приложение](Screenshots/Download-ru.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.16/MagicEFIPlus-0.8.16-build31-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [История версий](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.16/MagicEFIPlus-0.8.16-Source.zip) · [История версий](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Сравнение утилит для подключения EFI →](COMPARISON.ru.md)**
 
@@ -24,7 +24,7 @@
 
 ## Обновления
 
-По умолчанию приложение проверяет обновления при запуске. Начиная с версии 0.8.15 нажмите на уведомление, чтобы сохранить проверенный ZIP в папке «Загрузки» без открытия браузера. Установка выполняется вручную.
+Проверка при запуске и каждые 24 часа. Автозагрузка ZIP включается в настройках. Для следующих версий выберите «Установить и перезапустить».
 
 <details>
 <summary>Как различать разделы EFI</summary>

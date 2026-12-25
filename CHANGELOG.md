@@ -1,5 +1,9 @@
 # MagicEFI Plus release notes
 
+## 0.8.16 — Install and relaunch
+
+MagicEFI Plus checks for stable releases at launch and every 24 hours. Automatic ZIP downloads are optional. For future updates, choose Install and relaunch in a writable location. The app keeps the previous copy for recovery. No macOS logout is required. Install 0.8.16 manually when upgrading from 0.8.15 or earlier.
+
 ## 0.8.15 — Direct update downloads
 
 Starting with 0.8.15, click the update banner or notification to download the universal ZIP directly to Downloads. MagicEFI Plus checks its size and SHA-256 digest and preserves existing files. Installation remains manual. Earlier versions still open GitHub for this update.

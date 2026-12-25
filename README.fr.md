@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · **🇫🇷 Français** · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.15
+# MagicEFI Plus 0.8.16
 
 Gérez les partitions EFI internes et USB depuis la barre des menus de macOS.
 
-[![Télécharger l’application universelle](Screenshots/Download-fr.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Universal.zip)
+[![Télécharger l’application universelle](Screenshots/Download-fr.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.16/MagicEFIPlus-0.8.16-build31-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.15/MagicEFIPlus-0.8.15-Source.zip) · [Historique](CHANGELOG.md) · [Signaler un problème](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.16/MagicEFIPlus-0.8.16-Source.zip) · [Historique](CHANGELOG.md) · [Signaler un problème](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Comparer les outils de montage EFI →](COMPARISON.fr.md)**
 
@@ -24,7 +24,7 @@ Gérez vos partitions EFI dans la barre des menus de macOS 13.5 ou version ulté
 
 ## Mises à jour
 
-Par défaut, la recherche de mises à jour se fait au lancement. Depuis la version 0.8.15, cliquez sur l’alerte pour enregistrer le ZIP vérifié dans Téléchargements sans ouvrir le navigateur. L’installation reste manuelle.
+Recherche au démarrage puis toutes les 24 heures. Le téléchargement automatique du ZIP est facultatif. Cliquez sur « Installer et relancer » pour les prochaines versions.
 
 <details>
 <summary>Identifier chaque EFI</summary>

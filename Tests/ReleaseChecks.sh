@@ -5,6 +5,7 @@ app=build/Build/Products/Release/MagicEFIPlus.app
 bin="$app/Contents/MacOS/MagicEFIPlus"
 codesign --verify --deep --strict "$app"
 lipo "$bin" -verify_arch x86_64 arm64
+"$bin" --test-versions
 "$bin" --test-menu
 "$bin" --check-locales
 "$bin" --test-windows
