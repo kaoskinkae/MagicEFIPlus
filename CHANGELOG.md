@@ -1,5 +1,9 @@
 # MagicEFI Plus release notes
 
+## 0.8.17 — Stable startup disk icon
+
+MagicEFI Plus now waits for APFS detection before showing the drive list. The active macOS drive keeps its green icon when you open the app or refresh the list.
+
 ## 0.8.16 — Install and relaunch
 
 MagicEFI Plus checks for stable releases at launch and every 24 hours. Automatic ZIP downloads are optional. For future updates, choose Install and relaunch in a writable location. The app keeps the previous copy for recovery. No macOS logout is required. Install 0.8.16 manually when upgrading from 0.8.15 or earlier.

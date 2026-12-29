@@ -390,7 +390,7 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.16"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.17"
     struct Release: Decodable {
         let tag_name: String
         let draft: Bool
@@ -1419,7 +1419,7 @@ private struct DesktopCredits: View {
         }
         if CommandLine.arguments.contains("--test-release") || CommandLine.arguments.contains("--test-versions") {
             guard ReleaseCheck.rank(ReleaseCheck.installed) != nil,
-                  ReleaseCheck.newer("v0.8.16",than:"0.8.15"),
+                  ReleaseCheck.newer("v0.8.17",than:"0.8.16"),
                   ReleaseCheck.newer("1.10.0",than:"1.9.9"),
                   !ReleaseCheck.newer(ReleaseCheck.installed),
                   !ReleaseCheck.newer("v1.0.0",than:"2.0.0"),
