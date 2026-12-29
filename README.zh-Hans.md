@@ -6,7 +6,7 @@
 
 从 macOS 菜单栏管理内置磁盘和 USB 设备上的 EFI 分区。
 
-[![下载通用版应用](Screenshots/Download-zh-Hans.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build33-Universal.zip)
+[![下载通用版应用](Screenshots/Download-zh-Hans.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build34-Universal.zip)
 
 [Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-Source.zip) · [更新日志](CHANGELOG.md) · [报告问题](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 

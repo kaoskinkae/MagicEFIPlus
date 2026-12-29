@@ -6,7 +6,7 @@
 
 Verwalte interne und externe USB-EFI-Partitionen über die macOS-Menüleiste.
 
-[![Universelle App laden](Screenshots/Download-de.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build33-Universal.zip)
+[![Universelle App laden](Screenshots/Download-de.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build34-Universal.zip)
 
 [Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-Source.zip) · [Änderungen](CHANGELOG.md) · [Fehler melden](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 

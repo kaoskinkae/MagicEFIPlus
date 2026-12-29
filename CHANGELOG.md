@@ -2,7 +2,7 @@
 
 ## 0.8.18 — Update and relaunch with one confirmation
 
-For future releases, review GitHub release notes in the app and choose Update now or Later. After approval, MagicEFI Plus verifies the download, waits for EFI operations to finish, installs the update and reopens automatically. Users on 0.8.17 can use the existing Install and relaunch button to get this version.
+The new manta ray appears in the app icon, menu bar and launch credits. For future releases, review GitHub release notes in the app and choose Update now or Later. After approval, MagicEFI Plus verifies the download, waits for EFI operations to finish, installs the update and reopens automatically. Users on 0.8.17 can use the existing Install and relaunch button to get this version.
 
 ## 0.8.17 — Stable startup disk icon
 

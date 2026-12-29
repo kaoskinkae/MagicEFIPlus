@@ -6,7 +6,7 @@
 
 Управляйте разделами EFI на внутренних и USB-дисках из строки меню macOS.
 
-[![Скачать универсальное приложение](Screenshots/Download-ru.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build33-Universal.zip)
+[![Скачать универсальное приложение](Screenshots/Download-ru.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build34-Universal.zip)
 
 [Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-Source.zip) · [История версий](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
