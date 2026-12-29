@@ -335,35 +335,24 @@ enum Disks {
 import CryptoKit
 
 enum DirectUpdate {
-    struct Metadata: Decodable {
-        let tag_name: String
-        let draft, prerelease: Bool
-        let assets: [Asset]
-    }
     struct Asset: Decodable {
         let name: String
         let size: Int
         let digest: String?
+        func build(for tag:String) -> Int? {
+            guard let m = name.wholeMatch(of:#/MagicEFIPlus-([0-9]+\.[0-9]+\.[0-9]+)-build([0-9]+)-Universal\.zip/#),
+                  m.1 == tag.drop(while: { $0 == "v" }), let n = Int(m.2), n > 0 else { return nil }
+            return n
+        }
     }
-    static func save(_ tag: String, in folder: URL) async throws -> (URL,String) {
-        guard ReleaseCheck.rank(tag) != nil else { throw URLError(.badURL) }
-        let repo = "kaoskinkae/MagicEFIPlus"
-        let api = URL(string:"https://api.github.com/repos/\(repo)/releases/tags/\(tag)")!
-        let session = URLSession(configuration:.ephemeral)
-        defer { session.invalidateAndCancel() }
-        var request = URLRequest(url:api, cachePolicy:.reloadIgnoringLocalCacheData, timeoutInterval:20)
-        request.setValue("MagicEFIPlus", forHTTPHeaderField:"User-Agent")
-        let (json, response) = try await session.data(for:request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        let release = try JSONDecoder().decode(Metadata.self, from:json)
-        let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-        guard release.tag_name == tag, !release.draft, !release.prerelease,
-              let asset = release.assets.first(where: {
-                  $0.name.hasPrefix("MagicEFIPlus-"+version+"-") &&
-                  $0.name.wholeMatch(of:#/MagicEFIPlus-[0-9]+\.[0-9]+\.[0-9]+-(build[0-9]+-)?Universal\.zip/#) != nil
-              }), (1...268435456).contains(asset.size), let digest = asset.digest else {
+    static func save(_ tag:String, asset:Asset, in folder:URL) async throws -> (URL,String) {
+        guard ReleaseCheck.rank(tag) != nil, asset.build(for:tag) != nil,
+              (1...268435456).contains(asset.size), let digest = asset.digest else {
             throw URLError(.cannotParseResponse)
         }
+        let repo = "kaoskinkae/MagicEFIPlus"
+        let session = URLSession(configuration:.ephemeral)
+        defer { session.invalidateAndCancel() }
         let url = URL(string:"https://github.com/\(repo)/releases/download/\(tag)/\(asset.name)")!
         let (temporary, result) = try await session.download(from:url)
         defer { try? FileManager.default.removeItem(at:temporary) }
@@ -389,12 +378,19 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.18"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.19"
+    static let build = Int(Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "") ?? 0
+    static let display = installed + " (" + String(build) + ")"
     struct Release: Decodable {
         let tag_name: String
         let draft: Bool
         let prerelease: Bool
         let body: String?
+        let assets: [DirectUpdate.Asset]?
+        var package: DirectUpdate.Asset? {
+            assets?.filter { $0.build(for:tag_name) != nil && $0.digest?.hasPrefix("sha256:") == true }
+                .max { ($0.build(for:tag_name) ?? 0) < ($1.build(for:tag_name) ?? 0) }
+        }
     }
     static func rank(_ tag:String) -> [Int]? {
         guard let m = tag.wholeMatch(of:#/v?([0-9]+)\.([0-9]+)\.([0-9]+)/#),
@@ -405,6 +401,10 @@ enum ReleaseCheck {
         guard let local = rank(current), let remote = rank(tag) else {return false}
         return local.lexicographicallyPrecedes(remote)
     }
+    static func isUpgrade(_ tag:String, _ number:Int, from version:String = installed, buildNumber:Int = build) -> Bool {
+        guard let remote = rank(tag), let local = rank(version), number > 0 else { return false }
+        return local == remote ? number > buildNumber : local.lexicographicallyPrecedes(remote)
+    }
     static func fetch() async throws -> Release {
         let url = URL(string:"https://api.github.com/repos/kaoskinkae/MagicEFIPlus/releases?per_page=100")!
         var request = URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:10)
@@ -414,7 +414,8 @@ enum ReleaseCheck {
         let (data,response) = try await session.data(for:request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {throw URLError(.badServerResponse)}
         let items = try JSONDecoder().decode([Release].self,from:data)
-        return stableRelease(items) ?? Release(tag_name:installed, draft:false, prerelease:false, body:nil)
+        guard let release = stableRelease(items), release.package != nil else { throw URLError(.cannotParseResponse) }
+        return release
     }
     static func stableRelease(_ items:[Release]) -> Release? {
         items.filter { !$0.draft && !$0.prerelease && rank($0.tag_name) != nil }
@@ -495,19 +496,22 @@ private struct LoaderDot: View {
     @Published var checking = false
     @Published var failed = false
     @Published var latestTag = ""
-    var available: Bool { ReleaseCheck.newer(latestTag) }
+    private var package: DirectUpdate.Asset?
+    var latestBuild: Int { package?.build(for:latestTag) ?? 0 }
+    var latestDisplay: String { latestTag + " (" + String(latestBuild) + ")" }
+    var available: Bool { ReleaseCheck.isUpgrade(latestTag,latestBuild) }
     @Published var downloading = false
     @Published var downloaded = ""
     @Published var downloadError = ""
     func download(_ tag:String) {
-        guard ReleaseCheck.newer(tag), !downloading, downloaded != tag else { return }
+        guard available, tag == latestTag, let package, !downloading, downloaded != tag else { return }
         downloading = true
         downloadError = ""
         Task {
             defer { downloading = false; finishIfReady() }
             do {
                 let folder = try FileManager.default.url(for:.downloadsDirectory, in:.userDomainMask, appropriateFor:nil, create:true)
-                let (file,digest) = try await DirectUpdate.save(tag, in:folder)
+                let (file,digest) = try await DirectUpdate.save(tag, asset:package, in:folder)
                 UserDefaults.standard.set(digest,forKey:"updateDigest")
                 UserDefaults.standard.set(file.path, forKey:"updateFile")
                 UserDefaults.standard.set(tag, forKey:"updateTag")
@@ -534,7 +538,7 @@ private struct LoaderDot: View {
             guard available, downloaded == latestTag, !checking, !downloading,
                   defaults.string(forKey:"updateTag") == latestTag,
                   let path = defaults.string(forKey:"updateFile"),
-                  let digest = defaults.string(forKey:"updateDigest"),
+                  let digest = defaults.string(forKey:"updateDigest"), digest == package?.digest,
                   app.pathExtension == "app", fm.isWritableFile(atPath:parent.path)
             else { throw CocoaError(.fileWriteNoPermission) }
             try fm.createDirectory(at:stage,withIntermediateDirectories:false,attributes:[.posixPermissions:0o700])
@@ -554,10 +558,11 @@ private struct LoaderDot: View {
             test ! -L "$app"
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = "$2"
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$3"
+            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "$4"
             test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" = MagicEFIPlus
             test -x "$app/Contents/MacOS/MagicEFIPlus"
             /usr/bin/codesign --verify --deep --strict "$app"
-            """#, "verify", stage.path, Bundle.main.bundleIdentifier ?? "", version]
+            """#, "verify", stage.path, Bundle.main.bundleIdentifier ?? "", version, String(latestBuild)]
             try verify.run()
             verify.waitUntilExit()
             guard verify.terminationStatus == 0 else { throw CocoaError(.fileReadCorruptFile) }
@@ -596,7 +601,7 @@ private struct LoaderDot: View {
     func downloadIfEnabled() {
         let prefs = UserDefaults.standard
         guard available else { return }
-        if prefs.string(forKey:"updateTag") == latestTag,
+        if prefs.string(forKey:"updateTag") == latestTag, prefs.string(forKey:"updateDigest") == package?.digest,
            let path = prefs.string(forKey:"updateFile"), FileManager.default.fileExists(atPath:path) {
             downloaded = latestTag
             return
@@ -625,11 +630,20 @@ private struct LoaderDot: View {
                 let release = try await ReleaseCheck.fetch()
                 checking = false
                 guard !scheduled || automatic else { return }
+                package = release.package
+                downloaded = ""
                 latestTag = release.tag_name
                 notes = release.body?.trimmingCharacters(in:.whitespacesAndNewlines) ?? ""
                 UserDefaults.standard.set(Date(),forKey:"lastSuccessfulUpdateCheck")
                 downloadIfEnabled()
                 if available { offer() }
+                else if !scheduled {
+                    let alert = NSAlert()
+                    alert.messageText = localized("Up to date")
+                    alert.informativeText = versionSummary
+                    NSApp.activate(ignoringOtherApps:true)
+                    alert.runModal()
+                }
             } catch {
                 checking = false
                 failed = true
@@ -655,6 +669,10 @@ private struct LoaderDot: View {
     private func localized(_ key:String) -> String {
         Languages.value(key, UserDefaults.standard.string(forKey:"language") ?? "auto")
     }
+    private var versionSummary: String {
+        localized("Installed version") + " · " + ReleaseCheck.display + "\n" +
+        localized("Latest version") + " · " + latestDisplay
+    }
     func offer() {
         guard available, !presenting, approvedTag == nil, !checking else { return }
         presenting = true
@@ -662,7 +680,7 @@ private struct LoaderDot: View {
         let tag = latestTag
         let alert = NSAlert()
         alert.messageText = localized("Update available") + " · MagicEFI Plus " + tag
-        alert.informativeText = ReleaseCheck.installed + " → " + tag + "\n\n" + localized("Update explanation")
+        alert.informativeText = versionSummary + "\n\n" + localized("Update explanation")
         let scroll = NSScrollView(frame:NSRect(x:0,y:0,width:360,height:160))
         scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
@@ -1009,7 +1027,7 @@ struct MainView: View {
     var body: some View {
         VStack(spacing: 9) {
             HStack(spacing: 7) {
-                Text("MagicEFI Plus "+ReleaseCheck.installed).font(.system(size:12,weight:.bold)).lineLimit(1).minimumScaleFactor(0.85)
+                Text("MagicEFI Plus "+ReleaseCheck.display).font(.system(size:12,weight:.bold)).lineLimit(1).minimumScaleFactor(0.85)
                 Spacer()
                 if busy || backingUp { ProgressView().controlSize(.small) }
                 if !settings {
@@ -1027,7 +1045,7 @@ struct MainView: View {
                     HStack {
                         if updates.downloading { ProgressView().controlSize(.small) }
                         else { Image(systemName:done ? "checkmark.circle.fill" : "arrow.down.circle.fill") }
-                        Text(tr(updates.downloading ? "Downloading…" : done ? "Install and relaunch" : failed ? "Download failed · Retry" : "Update available")+" · "+updates.latestTag)
+                        Text(tr(updates.downloading ? "Downloading…" : done ? "Install and relaunch" : failed ? "Download failed · Retry" : "Update available")+" · "+updates.latestDisplay)
                     }
                     .font(.callout.bold()).frame(maxWidth:.infinity).padding(.vertical,6)
                     .foregroundStyle(done ? Color.green : failed ? Color.orange : Color.accentColor)
@@ -1356,6 +1374,11 @@ private struct DesktopCredits: View {
             let fixtures = #"[{"tag_name":"v1.0.0","draft":false,"prerelease":false},{"tag_name":"v1.1.0","draft":false,"prerelease":false,"body":"Changes"},{"tag_name":"v1.2.0","draft":true,"prerelease":false},{"tag_name":"v2.0.0","draft":false,"prerelease":true}]"#
             guard let releases = try? JSONDecoder().decode([ReleaseCheck.Release].self,from:Data(fixtures.utf8)),
                   ReleaseCheck.stableRelease(releases)?.body == "Changes",
+                  ReleaseCheck.isUpgrade("v0.8.18",34,from:"0.8.18",buildNumber:33),
+                  !ReleaseCheck.isUpgrade("v0.8.18",34,from:"0.8.18",buildNumber:34),
+                  !ReleaseCheck.isUpgrade("v0.8.18",33,from:"0.8.18",buildNumber:34),
+                  !ReleaseCheck.isUpgrade("v0.8.17",99,from:"0.8.18",buildNumber:33),
+                  ReleaseCheck.isUpgrade("v0.8.19",1,from:"0.8.18",buildNumber:34),
                   ReleaseCheck.rank(ReleaseCheck.installed) != nil,
                   ReleaseCheck.newer("v0.8.17",than:"0.8.16"),
                   ReleaseCheck.newer("1.10.0",than:"1.9.9"),
@@ -1366,8 +1389,10 @@ private struct DesktopCredits: View {
             if CommandLine.arguments.contains("--test-versions") { exit(0) }
             Task {
                 do {
-                    let tag = try await ReleaseCheck.fetch().tag_name
-                    print(ReleaseCheck.installed,tag,ReleaseCheck.newer(tag))
+                    let release = try await ReleaseCheck.fetch()
+                    let tag = release.tag_name
+                    guard let build = release.package?.build(for:tag) else { exit(1) }
+                    print(ReleaseCheck.display,tag,build,ReleaseCheck.isUpgrade(tag,build))
                     exit(0)
                 } catch {print(error);exit(1)}
             }

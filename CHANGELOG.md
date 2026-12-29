@@ -1,5 +1,9 @@
 # MagicEFI Plus release notes
 
+## 0.8.19 — Detect newer builds of the same version
+
+The update dialog now shows the installed and published versions with their build numbers. MagicEFI Plus detects a higher build even when the version number stays the same. It checks the downloaded package against the published digest and verifies the build before installation.
+
 ## 0.8.18 — Update and relaunch with one confirmation
 
 The new manta ray appears in the app icon, menu bar and launch credits. For future releases, review GitHub release notes in the app and choose Update now or Later. After approval, MagicEFI Plus verifies the download, waits for EFI operations to finish, installs the update and reopens automatically. Users on 0.8.17 can use the existing Install and relaunch button to get this version.

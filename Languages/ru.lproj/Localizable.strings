@@ -64,3 +64,5 @@
 "Later" = "Позже";
 "Update explanation" = "MagicEFI Plus проверит обновление и автоматически перезапустится.";
 "No release notes" = "Нет описания версии.";
+"Installed version" = "Установленная версия";
+"Latest version" = "Последняя версия";

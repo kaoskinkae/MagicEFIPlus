@@ -64,3 +64,5 @@
 "Later" = "稍后";
 "Update explanation" = "MagicEFI Plus 将验证更新，然后自动关闭并重新打开。";
 "No release notes" = "暂无版本说明。";
+"Installed version" = "已安装版本";
+"Latest version" = "最新版本";

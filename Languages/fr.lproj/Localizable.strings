@@ -64,3 +64,5 @@
 "Later" = "Plus tard";
 "Update explanation" = "MagicEFI Plus vérifiera la mise à jour, se fermera et se rouvrira automatiquement.";
 "No release notes" = "Aucune note de version.";
+"Installed version" = "Version installée";
+"Latest version" = "Dernière version";

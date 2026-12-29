@@ -64,3 +64,5 @@
 "Later" = "Later";
 "Update explanation" = "MagicEFI Plus will verify the update, close and reopen automatically.";
 "No release notes" = "No release notes available.";
+"Installed version" = "Installed version";
+"Latest version" = "Latest version";
