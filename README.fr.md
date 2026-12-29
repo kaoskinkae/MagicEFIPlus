@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · **🇫🇷 Français** · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.17
+# MagicEFI Plus 0.8.18
 
 Gérez les partitions EFI internes et USB depuis la barre des menus de macOS.
 
-[![Télécharger l’application universelle](Screenshots/Download-fr.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.17/MagicEFIPlus-0.8.17-build32-Universal.zip)
+[![Télécharger l’application universelle](Screenshots/Download-fr.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build33-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.17/MagicEFIPlus-0.8.17-Source.zip) · [Historique](CHANGELOG.md) · [Signaler un problème](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-Source.zip) · [Historique](CHANGELOG.md) · [Signaler un problème](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Comparer les outils de montage EFI →](COMPARISON.fr.md)**
 
@@ -24,7 +24,7 @@ Gérez vos partitions EFI dans la barre des menus de macOS 13.5 ou version ulté
 
 ## Mises à jour
 
-Recherche au démarrage puis toutes les 24 heures. Le téléchargement automatique du ZIP est facultatif. Cliquez sur « Installer et relancer » pour les prochaines versions.
+Au démarrage puis toutes les 24 heures, l’application recherche les mises à jour et affiche les nouveautés. Choisissez « Mettre à jour » pour vérifier puis installer la mise à jour après les opérations EFI et relancer l’application, ou « Plus tard » pour reporter.
 
 <details>
 <summary>Identifier chaque EFI</summary>

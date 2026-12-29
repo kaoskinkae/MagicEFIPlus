@@ -2,13 +2,13 @@
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.17
+# MagicEFI Plus 0.8.18
 
 Manage internal and USB EFI partitions from the macOS menu bar.
 
-[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.17/MagicEFIPlus-0.8.17-build32-Universal.zip)
+[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build33-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.17/MagicEFIPlus-0.8.17-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Compare EFI mounting tools →](COMPARISON.md)**
 
@@ -26,7 +26,7 @@ Designed primarily for Hackintosh and Intel Macs. App launch has been confirmed 
 
 ## Updates
 
-MagicEFI Plus checks at launch and every 24 hours while running. Enable “Download ZIP automatically” in Settings to save stable updates to Downloads after size and SHA-256 verification. By default, click the alert to download. Click “Install and relaunch” to replace the app in a writable folder without logging out. A hidden .MagicEFIPlus-… folder keeps the previous copy. Upgrading from 0.8.15 requires one manual installation. This option only applies to MagicEFI Plus.
+MagicEFI Plus checks for stable releases at launch and every 24 hours. Starting with 0.8.18, a dialog shows the GitHub release notes. Choose “Update now” to download and verify the update. Once EFI operations finish, the app closes, installs the update and reopens automatically. Choose “Later” to defer installation and return to it from the menu. “Download ZIP automatically” allows downloads before approval. The app folder must be writable. A hidden .MagicEFIPlus-… folder keeps the previous copy.
 
 <details>
 <summary>Drives, OpenCore and backups</summary>

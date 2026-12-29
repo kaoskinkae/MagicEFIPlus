@@ -1,4 +1,3 @@
-import UserNotifications
 import Combine
 import IOKit
 import DiskArbitration
@@ -390,11 +389,12 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.17"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.18"
     struct Release: Decodable {
         let tag_name: String
         let draft: Bool
         let prerelease: Bool
+        let body: String?
     }
     static func rank(_ tag:String) -> [Int]? {
         guard let m = tag.wholeMatch(of:#/v?([0-9]+)\.([0-9]+)\.([0-9]+)/#),
@@ -405,7 +405,7 @@ enum ReleaseCheck {
         guard let local = rank(current), let remote = rank(tag) else {return false}
         return local.lexicographicallyPrecedes(remote)
     }
-    static func fetch() async throws -> String {
+    static func fetch() async throws -> Release {
         let url = URL(string:"https://api.github.com/repos/kaoskinkae/MagicEFIPlus/releases?per_page=100")!
         var request = URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:10)
         request.setValue("MagicEFIPlus",forHTTPHeaderField:"User-Agent")
@@ -414,9 +414,11 @@ enum ReleaseCheck {
         let (data,response) = try await session.data(for:request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {throw URLError(.badServerResponse)}
         let items = try JSONDecoder().decode([Release].self,from:data)
-        let tags = items.filter { !$0.draft && !$0.prerelease && rank($0.tag_name) != nil }.map { $0.tag_name }
-        guard let latest = tags.max(by:{ rank($0)!.lexicographicallyPrecedes(rank($1)!) }) else {return installed}
-        return latest
+        return stableRelease(items) ?? Release(tag_name:installed, draft:false, prerelease:false, body:nil)
+    }
+    static func stableRelease(_ items:[Release]) -> Release? {
+        items.filter { !$0.draft && !$0.prerelease && rank($0.tag_name) != nil }
+            .max { rank($0.tag_name)!.lexicographicallyPrecedes(rank($1.tag_name)!) }
     }
 }
 
@@ -468,7 +470,7 @@ private struct LoaderDot: View {
     }
 }
 
-@MainActor final class Updates: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
+@MainActor final class Updates: ObservableObject {
     static let shared = Updates()
     @Published var loaderTags = [LoaderRelease:String]()
     private var loading = Set<LoaderRelease>()
@@ -502,7 +504,7 @@ private struct LoaderDot: View {
         downloading = true
         downloadError = ""
         Task {
-            defer { downloading = false }
+            defer { downloading = false; finishIfReady() }
             do {
                 let folder = try FileManager.default.url(for:.downloadsDirectory, in:.userDomainMask, appropriateFor:nil, create:true)
                 let (file,digest) = try await DirectUpdate.save(tag, in:folder)
@@ -510,13 +512,19 @@ private struct LoaderDot: View {
                 UserDefaults.standard.set(file.path, forKey:"updateFile")
                 UserDefaults.standard.set(tag, forKey:"updateTag")
                 downloaded = tag
-            } catch { downloadError = tag }
+            } catch {
+                downloadError = tag
+                if approvedTag == tag {
+                    approvedTag = nil
+                    NSAlert(error:error).runModal()
+                }
+            }
         }
     }
     private var automatic: Bool { UserDefaults.standard.object(forKey:"checkAtLaunch") as? Bool ?? true }
     private var retry: Task<Void,Never>?
     // Run only on explicit request, while the menu has no pending disk operations.
-    func install() {
+    private func install() {
         let defaults = UserDefaults.standard
         let fm = FileManager.default
         let app = Bundle.main.bundleURL
@@ -602,58 +610,85 @@ private struct LoaderDot: View {
         daily?.invalidate()
         daily = Timer.scheduledTimer(withTimeInterval:86400, repeats:true) { _ in
             Task { @MainActor in
-                if self.automatic { self.check(retries:2) }
+                if self.automatic { self.check(retries:2, scheduled:true) }
             }
         }
-        UNUserNotificationCenter.current().delegate = self
-        if automatic { check(retries:2); checkLoaders() }
+        if automatic { check(retries:2, scheduled:true); checkLoaders() }
     }
-    func check(retries:Int = 0) {
-        guard !checking else {return}
+    func check(retries:Int = 0, scheduled:Bool = false) {
+        guard !checking, !presenting, !downloading, approvedTag == nil else {return}
         retry?.cancel()
         checking = true
         failed = false
         Task {
-            defer { checking = false }
             do {
-                latestTag = try await ReleaseCheck.fetch()
+                let release = try await ReleaseCheck.fetch()
+                checking = false
+                guard !scheduled || automatic else { return }
+                latestTag = release.tag_name
+                notes = release.body?.trimmingCharacters(in:.whitespacesAndNewlines) ?? ""
                 UserDefaults.standard.set(Date(),forKey:"lastSuccessfulUpdateCheck")
                 downloadIfEnabled()
-                if available && automatic { await notify(latestTag) }
+                if available { offer() }
             } catch {
+                checking = false
                 failed = true
                 if retries > 0 && automatic {
                     retry = Task {
                         try? await Task.sleep(nanoseconds: retries == 2 ? 30_000_000_000 : 120_000_000_000)
-                        if !Task.isCancelled && automatic { check(retries:retries-1) }
+                        if !Task.isCancelled && automatic { check(retries:retries-1, scheduled:true) }
                     }
                 }
             }
         }
     }
-    private func notify(_ tag:String) async {
-        let prefs = UserDefaults.standard
-        guard prefs.string(forKey:"notifiedRelease") != tag else {return}
-        let center = UNUserNotificationCenter.current()
-        do {
-            guard try await center.requestAuthorization(options:[.alert,.sound]) else {return}
-            let content = UNMutableNotificationContent()
-            content.userInfo = ["tag":tag]
-            content.title = "MagicEFI Plus · " + tag
-            content.body = Languages.value("Update available",prefs.string(forKey:"language") ?? "auto")
-            content.sound = .default
-            try await center.add(UNNotificationRequest(identifier:"MagicEFIPlus.update",content:content,trigger:nil))
-            prefs.set(tag,forKey:"notifiedRelease")
-        } catch { /* The in-app link remains available. */ }
+    private var notes = ""
+    private var presenting = false
+    private var approvedTag: String?
+    private var diskOperations = 0
+
+    func beginDiskOperation() { diskOperations += 1 }
+    func endDiskOperation() {
+        diskOperations -= 1
+        finishIfReady()
     }
-    nonisolated func userNotificationCenter(_ center:UNUserNotificationCenter,willPresent notification:UNNotification,withCompletionHandler completion:@escaping (UNNotificationPresentationOptions)->Void) {
-        completion([.banner,.sound])
+    private func localized(_ key:String) -> String {
+        Languages.value(key, UserDefaults.standard.string(forKey:"language") ?? "auto")
     }
-    nonisolated func userNotificationCenter(_ center:UNUserNotificationCenter,didReceive response:UNNotificationResponse,withCompletionHandler completion:@escaping ()->Void) {
-        Task { @MainActor in
-            if response.actionIdentifier == UNNotificationDefaultActionIdentifier { self.download(response.notification.request.content.userInfo["tag"] as? String ?? self.latestTag) }
-            completion()
-        }
+    func offer() {
+        guard available, !presenting, approvedTag == nil, !checking else { return }
+        presenting = true
+        defer { presenting = false }
+        let tag = latestTag
+        let alert = NSAlert()
+        alert.messageText = localized("Update available") + " · MagicEFI Plus " + tag
+        alert.informativeText = ReleaseCheck.installed + " → " + tag + "\n\n" + localized("Update explanation")
+        let scroll = NSScrollView(frame:NSRect(x:0,y:0,width:360,height:160))
+        scroll.hasVerticalScroller = true
+        scroll.borderType = .bezelBorder
+        let text = NSTextView(frame:NSRect(origin:.zero,size:scroll.contentSize))
+        text.isEditable = false
+        text.isVerticallyResizable = true
+        text.autoresizingMask = [.width]
+        text.textContainer?.widthTracksTextView = true
+        text.textContainerInset = NSSize(width:6,height:6)
+        text.font = .systemFont(ofSize:13)
+        text.string = notes.isEmpty ? localized("No release notes") : notes
+        scroll.documentView = text
+        alert.accessoryView = scroll
+        alert.addButton(withTitle:localized("Update now"))
+        alert.addButton(withTitle:localized("Later")).keyEquivalent = "\u{1b}"
+        NSApp.activate(ignoringOtherApps:true)
+        guard alert.runModal() == .alertFirstButtonReturn, tag == latestTag else { return }
+        approvedTag = tag
+        if downloaded == tag { finishIfReady() }
+        else { download(tag) }
+    }
+    private func finishIfReady() {
+        guard approvedTag == latestTag, downloaded == latestTag, !downloading,
+              diskOperations == 0, !checking else { return }
+        approvedTag = nil
+        install()
     }
 }
 
@@ -765,9 +800,10 @@ struct MainView: View {
         panel.message = tr("Choose a folder outside the EFI partition.")
         NSApp.activate(ignoringOtherApps:true)
         guard panel.runModal() == .OK, let destination = panel.url else {return}
+        updates.beginDiskOperation()
         backingUp = true
         Task {
-            defer {backingUp = false}
+            defer {backingUp = false; updates.endDiskOperation()}
             do {
                 let archive = try await Task.detached {
                     _ = try Disks.validated(d)
@@ -829,6 +865,7 @@ struct MainView: View {
         if backingUp && drive != nil {return}
         guard !busy else {pending = true; return}
         let detailed = descriptions
+        updates.beginDiskOperation()
         busy = true
         message = ""
         Task {
@@ -836,6 +873,7 @@ struct MainView: View {
                 busy = false
                 watcher.ready = true
                 if pending { pending = false; refresh() }
+                updates.endDiskOperation()
             }
             bootUUID = BootSource.read()
             do {
@@ -985,7 +1023,7 @@ struct MainView: View {
             if updates.available {
                 let done = updates.downloaded == updates.latestTag
                 let failed = updates.downloadError == updates.latestTag
-                Button { if done { updates.install() } else { updates.download(updates.latestTag) } } label: {
+                Button { updates.offer() } label: {
                     HStack {
                         if updates.downloading { ProgressView().controlSize(.small) }
                         else { Image(systemName:done ? "checkmark.circle.fill" : "arrow.down.circle.fill") }
@@ -994,7 +1032,7 @@ struct MainView: View {
                     .font(.callout.bold()).frame(maxWidth:.infinity).padding(.vertical,6)
                     .foregroundStyle(done ? Color.green : failed ? Color.orange : Color.accentColor)
                     .background(Color.accentColor.opacity(0.12),in:RoundedRectangle(cornerRadius:8))
-                }.buttonStyle(.plain).disabled(updates.downloading || (done && (busy || backingUp || updates.checking)))
+                }.buttonStyle(.plain).disabled(updates.downloading || busy || backingUp || updates.checking)
             }
             if settings {
                 ScrollView {
@@ -1418,7 +1456,10 @@ private struct DesktopCredits: View {
             RunLoop.main.run()
         }
         if CommandLine.arguments.contains("--test-release") || CommandLine.arguments.contains("--test-versions") {
-            guard ReleaseCheck.rank(ReleaseCheck.installed) != nil,
+            let fixtures = #"[{"tag_name":"v1.0.0","draft":false,"prerelease":false},{"tag_name":"v1.1.0","draft":false,"prerelease":false,"body":"Changes"},{"tag_name":"v1.2.0","draft":true,"prerelease":false},{"tag_name":"v2.0.0","draft":false,"prerelease":true}]"#
+            guard let releases = try? JSONDecoder().decode([ReleaseCheck.Release].self,from:Data(fixtures.utf8)),
+                  ReleaseCheck.stableRelease(releases)?.body == "Changes",
+                  ReleaseCheck.rank(ReleaseCheck.installed) != nil,
                   ReleaseCheck.newer("v0.8.17",than:"0.8.16"),
                   ReleaseCheck.newer("1.10.0",than:"1.9.9"),
                   !ReleaseCheck.newer(ReleaseCheck.installed),
@@ -1428,7 +1469,7 @@ private struct DesktopCredits: View {
             if CommandLine.arguments.contains("--test-versions") { exit(0) }
             Task {
                 do {
-                    let tag = try await ReleaseCheck.fetch()
+                    let tag = try await ReleaseCheck.fetch().tag_name
                     print(ReleaseCheck.installed,tag,ReleaseCheck.newer(tag))
                     exit(0)
                 } catch {print(error);exit(1)}

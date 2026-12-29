@@ -60,3 +60,7 @@
 "Saved to Downloads" = "Salvato in Download";
 "Download failed · Retry" = "Download fallito · Riprova";
 "Install and relaunch" = "Installa e riapri";
+"Update now" = "Aggiorna ora";
+"Later" = "Più tardi";
+"Update explanation" = "MagicEFI Plus verificherà l’aggiornamento, si chiuderà e si riaprirà automaticamente.";
+"No release notes" = "Nessuna nota di rilascio.";

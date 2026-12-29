@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · **🇩🇪 Deutsch** · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.17
+# MagicEFI Plus 0.8.18
 
 Verwalte interne und externe USB-EFI-Partitionen über die macOS-Menüleiste.
 
-[![Universelle App laden](Screenshots/Download-de.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.17/MagicEFIPlus-0.8.17-build32-Universal.zip)
+[![Universelle App laden](Screenshots/Download-de.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build33-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.17/MagicEFIPlus-0.8.17-Source.zip) · [Änderungen](CHANGELOG.md) · [Fehler melden](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-Source.zip) · [Änderungen](CHANGELOG.md) · [Fehler melden](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[EFI-Werkzeuge im Vergleich →](COMPARISON.de.md)**
 
@@ -24,7 +24,7 @@ Verwalte EFI-Partitionen direkt über die Menüleiste ab macOS 13.5. Die Univers
 
 ## Updates
 
-Die App prüft beim Start und alle 24 Stunden auf Updates. Der automatische ZIP-Download ist optional. Für künftige Updates „Installieren und neu starten“ wählen.
+Beim Start und alle 24 Stunden zeigt die App verfügbare Updates mit Versionshinweisen an. „Jetzt aktualisieren“ prüft das Update und startet die App nach Abschluss laufender EFI-Vorgänge neu. Mit „Später“ verschiebst du die Installation.
 
 <details>
 <summary>EFI-Partitionen unterscheiden</summary>

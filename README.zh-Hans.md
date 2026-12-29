@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · **🇨🇳 简体中文**
 
-# MagicEFI Plus 0.8.17
+# MagicEFI Plus 0.8.18
 
 从 macOS 菜单栏管理内置磁盘和 USB 设备上的 EFI 分区。
 
-[![下载通用版应用](Screenshots/Download-zh-Hans.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.17/MagicEFIPlus-0.8.17-build32-Universal.zip)
+[![下载通用版应用](Screenshots/Download-zh-Hans.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-build33-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.17/MagicEFIPlus-0.8.17-Source.zip) · [更新日志](CHANGELOG.md) · [报告问题](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.18/MagicEFIPlus-0.8.18-Source.zip) · [更新日志](CHANGELOG.md) · [报告问题](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[EFI 挂载工具对比 →](COMPARISON.zh-Hans.md)**
 
@@ -24,7 +24,7 @@
 
 ## 更新
 
-启动时及每隔 24 小时检查更新。可选择自动下载 ZIP。今后的更新可点击“安装并重新启动”。
+应用在启动时及每隔 24 小时检查更新并显示版本说明。选择“立即更新”以验证更新，在 EFI 操作完成后自动安装并重新启动应用，或选择“稍后”推迟安装。
 
 <details>
 <summary>识别各个 EFI 分区的机型</summary>

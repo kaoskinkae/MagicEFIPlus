@@ -60,3 +60,7 @@
 "Saved to Downloads" = "Saved to Downloads";
 "Download failed · Retry" = "Download failed · Retry";
 "Install and relaunch" = "Install and relaunch";
+"Update now" = "Update now";
+"Later" = "Later";
+"Update explanation" = "MagicEFI Plus will verify the update, close and reopen automatically.";
+"No release notes" = "No release notes available.";

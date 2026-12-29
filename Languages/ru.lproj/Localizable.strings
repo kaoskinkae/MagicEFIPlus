@@ -60,3 +60,7 @@
 "Saved to Downloads" = "Сохранено в Загрузки";
 "Download failed · Retry" = "Ошибка · Повторить";
 "Install and relaunch" = "Установить и перезапустить";
+"Update now" = "Обновить сейчас";
+"Later" = "Позже";
+"Update explanation" = "MagicEFI Plus проверит обновление и автоматически перезапустится.";
+"No release notes" = "Нет описания версии.";
