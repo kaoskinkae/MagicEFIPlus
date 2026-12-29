@@ -228,7 +228,7 @@ enum Disks {
         }
         return ("","EFI")
     }
-    static func scan(descriptions: Bool, resolveIcons: Bool = true, iconCache: UserDefaults = .standard, first: (([Drive]) -> Void)? = nil) throws -> [Drive] {
+    static func scan(descriptions: Bool, resolveIcons: Bool = true, iconCache: UserDefaults = .standard) throws -> [Drive] {
         let list = try info(["list","-plist","physical"])
         guard let disks = list["AllDisksAndPartitions"] as? [Info] else { throw DiskError("Could not read the drive list.") }
         let session = DASessionCreate(nil)
@@ -279,13 +279,11 @@ enum Disks {
                 partitions.append(all)
             }
         }
-        // Publish the list immediately. A fresh account has no saved artwork yet.
         guard resolveIcons else { return result }
         let pending = result.indices.filter { i in
             descriptions || result[i].mounted || result[i].kind.isEmpty || result[i].kind == "NTFS-blue" || partitions[i].contains { $0["Content"] as? String == "Apple_APFS" }
         }
         guard !pending.isEmpty else { return result }
-        first?(result)
         let needsAPFS = pending.contains { index in
             partitions[index].contains { $0["Content"] as? String == "Apple_APFS" }
         }
@@ -843,9 +841,8 @@ struct MainView: View {
             do {
                 drives = try await Task.detached {
                     if let drive { try Disks.toggle(drive,readOnly:readOnly) }
-                    return try Disks.scan(descriptions:detailed) { initial in
-                        DispatchQueue.main.async { drives = initial }
-                    }
+                    // Publish once, after APFS detection confirms the active macOS icon.
+                    return try Disks.scan(descriptions:detailed)
                 }.value
                 if let drive, !drive.mounted, openAfterMount,
                    let mounted = drives.first(where: {$0.uuid == drive.uuid && $0.id == drive.id && $0.mounted}) {
@@ -1507,10 +1504,9 @@ private struct DesktopCredits: View {
                 cache.removePersistentDomain(forName:suite)
                 guard !cold.isEmpty, cold.count == detailed.count, cold.count == warm.count else { exit(1) }
                 for d in detailed {
-                    let expected = d.icon == "macOS-green" ? "macOS-teal" : d.icon
                     guard let a = cold.first(where: { $0.id == d.id }),
                           let b = warm.first(where: { $0.id == d.id }),
-                          a.icon == d.icon, b.icon == expected || b.icon == d.icon,
+                          a.icon == d.icon, b.icon == d.icon,
                           a.label == d.label,
                           Bundle.main.url(forResource:a.icon,withExtension:"png") != nil else { exit(1) }
                     print(a.model, a.icon, b.icon, d.icon, d.label, d.space.count)
