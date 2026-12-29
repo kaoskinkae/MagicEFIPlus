@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · **🇵🇹 Português** · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.19
+# MagicEFI Plus 0.8.20
 
 Faça a gestão das partições EFI internas e USB na barra de menus do macOS.
 
-[![Transferir aplicação universal](Screenshots/Download-pt.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.19/MagicEFIPlus-0.8.19-build35-Universal.zip)
+[![Transferir aplicação universal](Screenshots/Download-pt.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-build36-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.19/MagicEFIPlus-0.8.19-Source.zip) · [Histórico](CHANGELOG.md) · [Comunicar erro](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-Source.zip) · [Histórico](CHANGELOG.md) · [Comunicar erro](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Comparar ferramentas para montar EFI →](COMPARISON.pt.md)**
 
@@ -24,7 +24,7 @@ Gira as partições EFI na barra de menus do macOS 13.5 ou posterior. A aplicaç
 
 ## Atualizações
 
-Ao iniciar e a cada 24 horas, a aplicação procura atualizações e mostra as novidades. Escolha «Atualizar agora» para verificar a atualização, concluir as operações EFI e reiniciar a aplicação ou «Mais tarde» para adiar.
+Ao iniciar e a cada 15 minutos, a aplicação procura atualizações e mostra as novidades. Escolha «Atualizar agora» para verificar a atualização, concluir as operações EFI e reiniciar a aplicação ou «Mais tarde» para adiar.
 
 <details>
 <summary>Identificar cada EFI</summary>

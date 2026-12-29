@@ -118,11 +118,14 @@ enum Disks {
         p.executableURL = URL(fileURLWithPath: admin ? "/usr/bin/osascript" : "/usr/sbin/diskutil")
         p.arguments = admin ? ["-e", "do shell script \"/usr/sbin/diskutil \(args.joined(separator: " "))\" with administrator privileges"] : args
         p.standardOutput = pipe
-        p.standardError = FileHandle.nullDevice
+        p.standardError = admin ? pipe : FileHandle.nullDevice
         try p.run()
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
-        guard p.terminationStatus == 0 else { throw DiskError("The disk operation failed or was canceled.") }
+        guard p.terminationStatus == 0 else {
+            let reason = String(decoding:data.prefix(500),as:UTF8.self).trimmingCharacters(in:.whitespacesAndNewlines)
+            throw DiskError(admin && !reason.isEmpty ? reason : "The disk operation failed or was canceled.")
+        }
         return data
     }
     typealias Info = [String:Any]
@@ -253,7 +256,8 @@ enum Disks {
                 let details = metadata(id)
                 let uuid = (details?[kDADiskDescriptionMediaUUIDKey] as? UUID)?.uuidString ?? part["DiskUUID"] as? String
                 let extra = (uuid == nil || details == nil) ? try info(["info","-plist",id]) : nil
-                let mount = (details?[kDADiskDescriptionVolumePathKey] as? URL)?.path ?? extra?["MountPoint"] as? String ?? ""
+                let mount = (details?[kDADiskDescriptionVolumePathKey] as? URL)?.path
+                    ?? extra?["MountPoint"] as? String ?? part["MountPoint"] as? String ?? ""
                 var drive = Drive(id:id, model:name, mount:mount, uuid:uuid ?? extra?["DiskUUID"] as? String ?? "", external:inside == false)
                 drive.transport = device?[kDADiskDescriptionDeviceProtocolKey] as? String
                     ?? details?[kDADiskDescriptionDeviceProtocolKey] as? String
@@ -328,8 +332,16 @@ enum Disks {
     }
     static func toggle(_ d:Drive, readOnly:Bool) throws {
         let current = try validated(d)
-        let args = current.mounted ? ["unmount",current.id] : (readOnly ? ["mount","readOnly",current.id] : ["mount",current.id])
-        _ = try run(args,admin:true)
+        if current.mounted {
+            // Target only the selected partition. Never force or eject the whole drive.
+            _ = try run(["unmount",current.id],admin:true)
+            let result = try info(["info","-plist",current.id])
+            guard (result["MountPoint"] as? String ?? "").isEmpty else {
+                throw DiskError("The disk operation failed or was canceled.")
+            }
+        } else {
+            _ = try run(readOnly ? ["mount","readOnly",current.id] : ["mount",current.id],admin:true)
+        }
     }
 }
 import CryptoKit
@@ -378,7 +390,7 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.19"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.20"
     static let build = Int(Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "") ?? 0
     static let display = installed + " (" + String(build) + ")"
     struct Release: Decodable {
@@ -501,49 +513,47 @@ private struct LoaderDot: View {
     var latestDisplay: String { latestTag + " (" + String(latestBuild) + ")" }
     var available: Bool { ReleaseCheck.isUpgrade(latestTag,latestBuild) }
     @Published var downloading = false
-    @Published var downloaded = ""
+    @Published private(set) var awaitingInstall = false
     @Published var downloadError = ""
-    func download(_ tag:String) {
-        guard available, tag == latestTag, let package, !downloading, downloaded != tag else { return }
+    private var verifiedFile: URL?
+    private func download(_ tag:String) {
+        guard available, tag == latestTag, let package, !downloading else { return }
         downloading = true
         downloadError = ""
         Task {
-            defer { downloading = false; finishIfReady() }
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("MagicEFIPlus-" + UUID().uuidString)
             do {
-                let folder = try FileManager.default.url(for:.downloadsDirectory, in:.userDomainMask, appropriateFor:nil, create:true)
-                let (file,digest) = try await DirectUpdate.save(tag, asset:package, in:folder)
-                UserDefaults.standard.set(digest,forKey:"updateDigest")
-                UserDefaults.standard.set(file.path, forKey:"updateFile")
-                UserDefaults.standard.set(tag, forKey:"updateTag")
-                downloaded = tag
+                try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:false,attributes:[.posixPermissions:0o700])
+                let (file,_) = try await DirectUpdate.save(tag,asset:package,in:folder)
+                verifiedFile = file
+                awaitingInstall = true
+                downloading = false
+                finishIfReady()
             } catch {
+                try? FileManager.default.removeItem(at:folder)
+                downloading = false
                 downloadError = tag
-                if approvedTag == tag {
-                    approvedTag = nil
-                    NSAlert(error:error).runModal()
-                }
+                approvedTag = nil
+                NSApp.activate(ignoringOtherApps:true)
+                NSAlert(error:error).runModal()
             }
         }
     }
     private var automatic: Bool { UserDefaults.standard.object(forKey:"checkAtLaunch") as? Bool ?? true }
     private var retry: Task<Void,Never>?
     // Run only on explicit request, while the menu has no pending disk operations.
-    private func install() {
-        let defaults = UserDefaults.standard
+    private func install(_ file:URL) {
         let fm = FileManager.default
         let app = Bundle.main.bundleURL
         let parent = app.deletingLastPathComponent()
         let stage = parent.appendingPathComponent(".MagicEFIPlus-" + UUID().uuidString)
         do {
-            guard available, downloaded == latestTag, !checking, !downloading,
-                  defaults.string(forKey:"updateTag") == latestTag,
-                  let path = defaults.string(forKey:"updateFile"),
-                  let digest = defaults.string(forKey:"updateDigest"), digest == package?.digest,
+            guard available, !checking, !downloading, let digest = package?.digest,
                   app.pathExtension == "app", fm.isWritableFile(atPath:parent.path)
             else { throw CocoaError(.fileWriteNoPermission) }
             try fm.createDirectory(at:stage,withIntermediateDirectories:false,attributes:[.posixPermissions:0o700])
             let zip = stage.appendingPathComponent("update.zip")
-            let data = try Data(contentsOf:URL(fileURLWithPath:path))
+            let data = try Data(contentsOf:file)
             guard "sha256:" + SHA256.hash(data:data).map({String(format:"%02x",$0)}).joined() == digest
             else { throw URLError(.cannotDecodeContentData) }
             try data.write(to:zip)
@@ -590,39 +600,37 @@ private struct LoaderDot: View {
             /bin/mv "$backup" "$2" && /usr/bin/open "$2"
             """#, "relaunch", String(ProcessInfo.processInfo.processIdentifier), app.path, stage.path]
             try helper.run()
+            try? fm.removeItem(at:file.deletingLastPathComponent())
             NSApp.terminate(nil)
         } catch {
             try? fm.removeItem(at:stage)
-            downloaded = ""
-            defaults.removeObject(forKey:"updateTag")
+            try? fm.removeItem(at:file.deletingLastPathComponent())
+            awaitingInstall = false
+            downloadError = latestTag
+            NSApp.activate(ignoringOtherApps:true)
             NSAlert(error:error).runModal()
         }
     }
-    func downloadIfEnabled() {
-        let prefs = UserDefaults.standard
-        guard available else { return }
-        if prefs.string(forKey:"updateTag") == latestTag, prefs.string(forKey:"updateDigest") == package?.digest,
-           let path = prefs.string(forKey:"updateFile"), FileManager.default.fileExists(atPath:path) {
-            downloaded = latestTag
-            return
-        }
-        guard automatic, prefs.bool(forKey:"autoDownloadZIP") else { return }
-        downloaded = ""
-        download(latestTag)
-    }
-    private var daily: Timer?
+    private var timer: Timer?
+    private var lastAttempt: Date?
+    private var deferredID = ""
+    private var deferredUntil = Date.distantPast
     func start() {
-        daily?.invalidate()
-        daily = Timer.scheduledTimer(withTimeInterval:86400, repeats:true) { _ in
-            Task { @MainActor in
-                if self.automatic { self.check(retries:2, scheduled:true) }
-            }
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval:900, repeats:true) { _ in
+            Task { @MainActor in self.checkIfDue() }
         }
-        if automatic { check(retries:2, scheduled:true); checkLoaders() }
+        checkIfDue()
+        if automatic { checkLoaders() }
+    }
+    func checkIfDue() {
+        guard automatic, Date().timeIntervalSince(lastAttempt ?? .distantPast) >= 60 else { return }
+        check(retries:2,scheduled:true)
     }
     func check(retries:Int = 0, scheduled:Bool = false) {
         guard !checking, !presenting, !downloading, approvedTag == nil else {return}
         retry?.cancel()
+        lastAttempt = Date()
         checking = true
         failed = false
         Task {
@@ -631,12 +639,12 @@ private struct LoaderDot: View {
                 checking = false
                 guard !scheduled || automatic else { return }
                 package = release.package
-                downloaded = ""
                 latestTag = release.tag_name
                 notes = release.body?.trimmingCharacters(in:.whitespacesAndNewlines) ?? ""
                 UserDefaults.standard.set(Date(),forKey:"lastSuccessfulUpdateCheck")
-                downloadIfEnabled()
-                if available { offer() }
+                if available {
+                    if !scheduled || deferredID != latestDisplay || Date() >= deferredUntil { offer() }
+                }
                 else if !scheduled {
                     let alert = NSAlert()
                     alert.messageText = localized("Up to date")
@@ -679,6 +687,7 @@ private struct LoaderDot: View {
         defer { presenting = false }
         let tag = latestTag
         let alert = NSAlert()
+        alert.icon = MantaIcon.artwork
         alert.messageText = localized("Update available") + " · MagicEFI Plus " + tag
         alert.informativeText = versionSummary + "\n\n" + localized("Update explanation")
         let scroll = NSScrollView(frame:NSRect(x:0,y:0,width:360,height:160))
@@ -697,16 +706,22 @@ private struct LoaderDot: View {
         alert.addButton(withTitle:localized("Update now"))
         alert.addButton(withTitle:localized("Later")).keyEquivalent = "\u{1b}"
         NSApp.activate(ignoringOtherApps:true)
-        guard alert.runModal() == .alertFirstButtonReturn, tag == latestTag else { return }
+        LaunchCredits.current?.dismiss()
+        alert.window.level = .floating
+        guard alert.runModal() == .alertFirstButtonReturn, tag == latestTag else {
+            deferredID = latestDisplay
+            deferredUntil = Date().addingTimeInterval(86400)
+            return
+        }
         approvedTag = tag
-        if downloaded == tag { finishIfReady() }
-        else { download(tag) }
+        download(tag)
     }
     private func finishIfReady() {
-        guard approvedTag == latestTag, downloaded == latestTag, !downloading,
+        guard approvedTag == latestTag, let file = verifiedFile, !downloading,
               diskOperations == 0, !checking else { return }
+        verifiedFile = nil
+        install(file)
         approvedTag = nil
-        install()
     }
 }
 
@@ -744,7 +759,6 @@ private struct DriveGlass: ViewModifier {
 struct MainView: View {
     @MainActor private static var settingsReturn = SettingsReturn()
     @ObservedObject private var updates = Updates.shared
-    @AppStorage("autoDownloadZIP") var autoDownloadZIP = false
     @AppStorage("checkAtLaunch") var checkAtLaunch = true
     @AppStorage("language") var language = "auto"
     @AppStorage("watchDisks") var watchDisks = true
@@ -881,11 +895,11 @@ struct MainView: View {
     }
     func refresh(_ drive: Drive? = nil, readOnly:Bool = false) {
         if backingUp && drive != nil {return}
-        guard !busy else {pending = true; return}
+        guard !busy else { if drive == nil { pending = true }; return }
         let detailed = descriptions
         updates.beginDiskOperation()
         busy = true
-        message = ""
+        if drive != nil || !pending { message = "" }
         Task {
             defer {
                 busy = false
@@ -904,7 +918,14 @@ struct MainView: View {
                    let mounted = drives.first(where: {$0.uuid == drive.uuid && $0.id == drive.id && $0.mounted}) {
                     NSWorkspace.shared.open(URL(fileURLWithPath:mounted.mount))
                 }
-            } catch { message = error.localizedDescription }
+            } catch {
+                message = error.localizedDescription
+                if drive != nil {
+                    let alert = NSAlert(error:error)
+                    NSApp.activate(ignoringOtherApps:true)
+                    alert.runModal()
+                }
+            }
         }
     }
     private static let thumbnails = NSCache<NSString, CGImage>()
@@ -974,6 +995,12 @@ struct MainView: View {
                 Button { NSWorkspace.shared.open(URL(fileURLWithPath:d.mount)) } label: {
                     Image(systemName:"folder").frame(width: 22,height: 26)
                 }.help(tr("Open in Finder"))
+                Button { refresh(d) } label: {
+                    Image(systemName:"eject.fill").foregroundStyle(Color(nsColor:.systemRed))
+                        .frame(width:22,height:26).contentShape(Rectangle())
+                }
+                .help(tr("Unmount EFI")).accessibilityLabel(tr("Unmount EFI"))
+                .disabled(backingUp || busy)
             } else {
                 Button { refresh(d) } label: {
                     Image(systemName: "arrow.up.circle")
@@ -1013,7 +1040,11 @@ struct MainView: View {
     }
     var about: some View {
         VStack(spacing: 10) {
-            Image(nsImage: NSApplication.shared.applicationIconImage).resizable().scaledToFit().frame(width:62,height:62)
+            Button {
+                LaunchCredits.current?.show(replay:true)
+            } label: {
+                Image(nsImage:MantaIcon.artwork).resizable().scaledToFit().frame(width:62,height:62).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel("MagicEFI Plus")
             Text("MagicEFI Plus · "+ReleaseCheck.installed).font(.headline)
             Text(architecture)
             VStack(spacing:6) {
@@ -1039,18 +1070,18 @@ struct MainView: View {
                 .help(settings ? tr("Back to drives") : tr("Settings and credits"))
             }.buttonStyle(.borderless).padding(.horizontal,5)
             if updates.available {
-                let done = updates.downloaded == updates.latestTag
+                let done = updates.awaitingInstall
                 let failed = updates.downloadError == updates.latestTag
                 Button { updates.offer() } label: {
                     HStack {
-                        if updates.downloading { ProgressView().controlSize(.small) }
+                        if updates.downloading || done { ProgressView().controlSize(.small) }
                         else { Image(systemName:done ? "checkmark.circle.fill" : "arrow.down.circle.fill") }
-                        Text(tr(updates.downloading ? "Downloading…" : done ? "Install and relaunch" : failed ? "Download failed · Retry" : "Update available")+" · "+updates.latestDisplay)
+                        Text(tr(updates.downloading ? "Downloading…" : done ? "Waiting for EFI operations…" : failed ? "Download failed · Retry" : "Update available")+" · "+updates.latestDisplay)
                     }
                     .font(.callout.bold()).frame(maxWidth:.infinity).padding(.vertical,6)
                     .foregroundStyle(done ? Color.green : failed ? Color.orange : Color.accentColor)
                     .background(Color.accentColor.opacity(0.12),in:RoundedRectangle(cornerRadius:8))
-                }.buttonStyle(.plain).disabled(updates.downloading || busy || backingUp || updates.checking)
+                }.buttonStyle(.plain).disabled(updates.downloading || done || busy || backingUp || updates.checking)
             }
             if settings {
                 ScrollView {
@@ -1061,11 +1092,8 @@ struct MainView: View {
                         }.pickerStyle(.menu)
                         Toggle(tr("Check for updates at launch"),isOn:$checkAtLaunch)
                             .onChange(of:checkAtLaunch) { enabled in if enabled {updates.check(); updates.checkLoaders()} else {updates.loaderTags.removeAll(); updates.resetLoaderDates()} }
-                        Toggle(tr("Download ZIP automatically"),isOn:$autoDownloadZIP)
-                            .disabled(!checkAtLaunch)
-                            .onChange(of:autoDownloadZIP) { enabled in if enabled { updates.downloadIfEnabled() } }
                         HStack {
-                            Button(tr("Check for updates")) {updates.check(); updates.checkLoaders(force:true)}.disabled(updates.checking)
+                            Button(tr("Check for updates")) {updates.check(); updates.checkLoaders(force:true)}.disabled(updates.checking || updates.downloading || updates.awaitingInstall)
                             Spacer()
                             if updates.checking { Text(tr("Checking…")) }
                             else if updates.failed { Text(tr("Check failed")).foregroundStyle(.orange) }
@@ -1169,7 +1197,7 @@ struct MainView: View {
         .onAppear {
             settings = Self.settingsReturn.reopen()
             if settings { loginStatus = SMAppService.mainApp.status }
-            if checkAtLaunch { updates.checkLoaders() }
+            if checkAtLaunch { updates.checkIfDue(); updates.checkLoaders() }
             if watchDisks { watcher.start() }
             refresh()
 
@@ -1178,6 +1206,11 @@ struct MainView: View {
 }
 // Silueta vectorial del banner de kaoskinkae.
 struct MantaIcon {
+    static let artwork: NSImage = {
+        guard let url = Bundle.main.url(forResource:"Manta",withExtension:"icns"),
+              let image = NSImage(contentsOf:url) else { return NSImage(named:NSImage.applicationIconName) ?? NSImage() }
+        return image
+    }()
     static let image: NSImage = {
         // A simplified silhouette in the same orientation as the app artwork.
         let icon = NSImage(size:NSSize(width:21,height:18), flipped:true) { _ in
@@ -1224,22 +1257,40 @@ private struct CreditManta: View {
     let atLaunch: Bool
 
     var body: some View {
-        Image(nsImage: NSApplication.shared.applicationIconImage)
-            .resizable().scaledToFit()
-            .frame(width:104,height:104)
-            .offset(y: raised && !reduceMotion ? -5 : 0)
-            .accessibilityHidden(true)
-            .onAppear {
-                guard atLaunch, !reduceMotion else { return }
-                withAnimation(.easeInOut(duration:1.5).repeatCount(2, autoreverses:true)) {
-                    raised = true
+        ZStack {
+            TimelineView(.animation(minimumInterval:1.0/30,paused:reduceMotion)) { tick in
+                Canvas { context,size in
+                    let time = reduceMotion ? 0 : tick.date.timeIntervalSinceReferenceDate
+                    for i in 0..<24 {
+                        let phase = Double(i)*2.39996
+                        let angle = phase + time*0.22
+                        let x = size.width/2 + cos(angle) * (76 + 11*Double(i%5))
+                        let y = size.height/2 + sin(angle) * (33 + 8*Double(i%4))
+                        let r = 1.6 + sin(time*2.4 + phase)
+                        let star = Path(ellipseIn:CGRect(x:x-r,y:y-r,width:r*2,height:r*2))
+                        context.fill(star, with:.color((i%3 == 0 ? Color.blue : Color.cyan).opacity(0.75)))
+                    }
                 }
             }
+            Image(nsImage:MantaIcon.artwork)
+                .resizable().scaledToFit().frame(width:124,height:124)
+                .shadow(color:.cyan.opacity(0.30),radius:12)
+                .offset(y: raised && !reduceMotion ? -6 : 0)
+        }
+        .frame(width:264,height:135)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard atLaunch, !reduceMotion else { return }
+            withAnimation(.easeInOut(duration:1.5).repeatForever(autoreverses:true)) {
+                raised = true
+            }
+        }
     }
 }
 
 @MainActor
 private final class LaunchCredits: NSObject, NSApplicationDelegate {
+    static weak var current: LaunchCredits?
     private var panel: NSPanel?
 
     static func isLoginLaunch(_ event: NSAppleEventDescriptor?) -> Bool {
@@ -1251,6 +1302,8 @@ private final class LaunchCredits: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Self.current = self
+        NSApp.applicationIconImage = MantaIcon.artwork
         let args = CommandLine.arguments
         if let i = args.firstIndex(of:"--updated"), i + 1 < args.count,
            let id = UUID(uuidString:args[i+1]) {
@@ -1260,15 +1313,17 @@ private final class LaunchCredits: NSObject, NSApplicationDelegate {
         }
         let defaults = UserDefaults.standard
         defaults.register(defaults: ["showCredits": true])
-        guard Self.isLoginLaunch(NSAppleEventManager.shared().currentAppleEvent),
-              defaults.bool(forKey: "showCredits") else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in
-            self?.showIfEnabled()
+        guard defaults.bool(forKey:"showCredits"), !args.contains("--updated") else { return }
+        let delay = Self.isLoginLaunch(NSAppleEventManager.shared().currentAppleEvent) ? 7.0 : 0.4
+        DispatchQueue.main.asyncAfter(deadline:.now()+delay) { [weak self] in
+            guard UserDefaults.standard.bool(forKey:"showCredits"), NSApp.modalWindow == nil else { return }
+            self?.show()
         }
     }
 
-    private func showIfEnabled() {
-        guard UserDefaults.standard.bool(forKey: "showCredits"), panel == nil else { return }
+    func show(replay: Bool = false) {
+        if replay { dismiss() }
+        guard panel == nil else { return }
         let window = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                              backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -1284,10 +1339,12 @@ private final class LaunchCredits: NSObject, NSApplicationDelegate {
         window.center()
         panel = window
         window.orderFrontRegardless()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.dismiss() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self,weak window] in
+            if self?.panel === window { self?.dismiss() }
+        }
     }
 
-    private func dismiss() {
+    func dismiss() {
         panel?.close()
         panel = nil
     }

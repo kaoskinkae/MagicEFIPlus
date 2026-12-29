@@ -34,8 +34,7 @@
 "Original MagicEFI creator" = "Criadora do MagicEFI original";
 "Drive icons" = "Ícones de disco";
 "MagicEFI Plus creator" = "Criador do MagicEFI Plus";
-"Check for updates at launch" = "Verificar ao iniciar e diariamente";
-"Download ZIP automatically" = "Baixar ZIP automaticamente";
+"Check for updates at launch" = "Procurar atualizações automaticamente";
 "Check for updates" = "Buscar atualizações";
 "Checking…" = "Buscando…";
 "Up to date" = "Atualizado";
@@ -57,12 +56,11 @@
 "All rights reserved." = "Todos os direitos reservados.";
 "Glass appearance" = "Efeito de vidro";
 "Downloading…" = "Baixando…";
-"Saved to Downloads" = "Salvo em Downloads";
 "Download failed · Retry" = "Falha · Tentar novamente";
-"Install and relaunch" = "Instalar e reabrir";
 "Update now" = "Atualizar agora";
 "Later" = "Mais tarde";
 "Update explanation" = "O MagicEFI Plus verificará a atualização, fechará e abrirá novamente de forma automática.";
 "No release notes" = "Sem notas de versão.";
 "Installed version" = "Versão instalada";
 "Latest version" = "Última versão";
+"Waiting for EFI operations…" = "A aguardar operações EFI…";

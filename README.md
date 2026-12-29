@@ -2,13 +2,13 @@
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.19
+# MagicEFI Plus 0.8.20
 
 Manage internal and USB EFI partitions from the macOS menu bar.
 
-[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.19/MagicEFIPlus-0.8.19-build35-Universal.zip)
+[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-build36-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.19/MagicEFIPlus-0.8.19-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Compare EFI mounting tools →](COMPARISON.md)**
 
@@ -20,15 +20,15 @@ Manage internal and USB EFI partitions from the macOS menu bar.
 
 Quit any earlier copy. Unzip the app, move it to Applications and click the manta ray in the menu bar. Click the gear to choose your language, enable launch at login, or switch between compact and detailed drive information.
 
-Right-click a mounted EFI and choose the red **⏏ Unmount EFI** command. The drive row keeps the Finder shortcut. This unmounts only the EFI partition and does not eject the entire drive.
+Click the red **⏏** beside the Finder button to unmount just that EFI partition. The same command is available by right-clicking the drive. Eject the whole device separately before unplugging it.
 
 Designed primarily for Hackintosh and Intel Macs. App launch has been confirmed on Apple Silicon. External EFI detection there still needs testing. The app is ad hoc signed and has not been notarized. If Gatekeeper blocks it, keep your security settings in place and build locally with Xcode.
 
 ## Updates
 
-MagicEFI Plus checks for stable releases at launch and every 24 hours. Starting with 0.8.18, a dialog shows the GitHub release notes. Choose “Update now” to download and verify the update. Once EFI operations finish, the app closes, installs the update and reopens automatically. Choose “Later” to defer installation and return to it from the menu. “Download ZIP automatically” allows downloads before approval. The app folder must be writable. A hidden .MagicEFIPlus-… folder keeps the previous copy.
+MagicEFI Plus checks at launch, every 15 minutes and when you open the menu after at least a minute since the last check. Choose **Update now** to download, verify, install and reopen the app. It waits for active EFI operations and keeps the previous copy for recovery. The download stays in a temporary folder. **Later** postpones the automatic reminder for that build for 24 hours in the current session. You can still update from the menu. The app folder must be writable.
 
-**What changed in 0.8.19?** The number in parentheses is the build. For example, 0.8.18 (34) is newer than 0.8.18 (33). Starting with 0.8.19, the updater checks both numbers. To check now, open **Settings → Check for updates**. If you are still on 0.8.15 or earlier, install the universal ZIP manually.
+**Try the new manta.** Click the icon in Settings to replay the credits at any time. To check for updates manually, choose **Settings → Check for updates**. The number in parentheses is the build. If you are on 0.8.15 or earlier, install the universal ZIP manually.
 
 <img src="Screenshots/UpdateGuide.png" width="448" alt="Example version check and update steps">
 

@@ -9,7 +9,7 @@ lipo "$bin" -verify_arch x86_64 arm64
 "$bin" --test-menu
 "$bin" --check-locales
 "$bin" --test-windows
-for marker in 'Toggle(tr("Glass appearance")' 'DriveGlass(enabled: glassRows)' 'if d.isUSB' 'Self.settingsReturn.reopen()' 'Self.settingsReturn.close(' 'guard Self.isLoginLaunch' 'CreditManta(atLaunch: true)' 'Label(tr("Unmount EFI"), systemImage: "eject.fill")' '.foregroundColor: NSColor.systemRed' '.contextMenu { actions(d) }'; do
+for marker in 'Toggle(tr("Glass appearance")' 'DriveGlass(enabled: glassRows)' 'if d.isUSB' 'Self.settingsReturn.reopen()' 'Self.settingsReturn.close(' 'Self.isLoginLaunch(NSAppleEventManager' 'LaunchCredits.current?.show(replay:true)' 'MantaIcon.artwork' '.help(tr("Unmount EFI"))' 'updates.checkIfDue()' 'CreditManta(atLaunch: true)' 'Label(tr("Unmount EFI"), systemImage: "eject.fill")' '.foregroundColor: NSColor.systemRed' '.contextMenu { actions(d) }'; do
     grep -Fq "$marker" Sources/MagicEFIPlus.swift || { echo "Missing integration: $marker"; exit 1; }
 done
 for f in Languages/*.lproj/Localizable.strings; do grep -q '^"Glass appearance"' "$f"; done

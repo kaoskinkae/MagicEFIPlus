@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · **🇪🇸 Español** · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.19
+# MagicEFI Plus 0.8.20
 
 Gestiona las particiones EFI de discos internos y USB desde la barra de menús de macOS.
 
-[![Descargar aplicación universal](Screenshots/Download-es.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.19/MagicEFIPlus-0.8.19-build35-Universal.zip)
+[![Descargar aplicación universal](Screenshots/Download-es.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-build36-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.19/MagicEFIPlus-0.8.19-Source.zip) · [Historial](CHANGELOG.md) · [Informar de un error](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-Source.zip) · [Historial](CHANGELOG.md) · [Informar de un error](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Comparar herramientas para montar EFI →](COMPARISON.es.md)**
 
@@ -24,9 +24,9 @@ Gestiona las particiones EFI desde la barra de menús de macOS 13.5 o posterior.
 
 ## Actualizaciones
 
-MagicEFI Plus busca versiones estables al iniciar y cada 24 horas. Desde la 0.8.18, el aviso muestra los cambios publicados en GitHub. Pulsa «Actualizar ahora» para descargar y verificar la nueva versión. Cuando terminen las operaciones EFI, la aplicación se cerrará, se actualizará y volverá a abrirse. Si eliges «Más tarde», puedes retomar la actualización desde el menú. La opción «Descargar ZIP automáticamente» permite anticipar la descarga sin instalarla. La carpeta de la aplicación debe permitir escritura. La copia anterior se conserva en una carpeta oculta .MagicEFIPlus-… junto a la aplicación.
+MagicEFI Plus comprueba si hay novedades al iniciar, cada 15 minutos y al abrir el menú si ha pasado al menos un minuto desde la última consulta. Pulsa **Actualizar ahora** para descargar, verificar, instalar y volver a abrir la aplicación. La descarga es temporal. La instalación espera a que terminen las operaciones EFI y conserva la copia anterior. **Más tarde** aplaza el aviso automático de esa compilación durante 24 horas en la sesión actual. Puedes actualizar desde el menú en cualquier momento. La carpeta de la aplicación debe permitir escritura.
 
-**¿Qué cambia en la 0.8.19?** El número entre paréntesis indica la compilación. Por ejemplo, la 0.8.18 (34) es posterior a la 0.8.18 (33). Desde la 0.8.19, el actualizador compara ambos números. Para comprobarlo, abre **Ajustes → Buscar actualizaciones**. Si aún usas la 0.8.15 o una anterior, instala el ZIP universal manualmente.
+Pulsa la mantarraya de Ajustes para volver a ver los créditos. Usa el botón rojo **⏏** junto a Finder para desmontar solo esa EFI. En **Ajustes → Buscar actualizaciones** puedes consultar las versiones y sus números de compilación. Si usas la 0.8.15 o una anterior, instala el ZIP universal manualmente.
 
 <img src="Screenshots/UpdateGuide.png" width="448" alt="Ejemplo de comprobación de versiones y pasos de actualización">
 

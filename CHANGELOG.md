@@ -1,5 +1,11 @@
 # MagicEFI Plus release notes
 
+## 0.8.20 — One-click updates and a visible EFI unmount button
+
+MagicEFI Plus checks for new releases at launch, every 15 minutes and when reopening the menu after at least a minute. Choose Update now once to download, verify, install and relaunch. The app waits for active EFI operations and uses temporary storage instead of Downloads.
+
+Click the red eject button next to Finder to unmount an EFI without ejecting the entire disk. Click the new manta icon in Settings to replay the launch credits. The same artwork appears at startup when credits are enabled.
+
 ## 0.8.19 — Detect newer builds of the same version
 
 The update dialog now shows the installed and published versions with their build numbers. MagicEFI Plus detects a higher build even when the version number stays the same. It checks the downloaded package against the published digest and verifies the build before installation.

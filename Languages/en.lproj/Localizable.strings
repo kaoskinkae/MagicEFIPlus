@@ -34,8 +34,7 @@
 "Original MagicEFI creator" = "Original MagicEFI creator";
 "Drive icons" = "Drive icons";
 "MagicEFI Plus creator" = "MagicEFI Plus creator";
-"Check for updates at launch" = "Check at launch and daily";
-"Download ZIP automatically" = "Download ZIP automatically";
+"Check for updates at launch" = "Check for updates automatically";
 "Check for updates" = "Check for updates";
 "Checking…" = "Checking…";
 "Up to date" = "Up to date";
@@ -57,12 +56,11 @@
 "All rights reserved." = "All rights reserved.";
 "Glass appearance" = "Glass appearance";
 "Downloading…" = "Downloading…";
-"Saved to Downloads" = "Saved to Downloads";
 "Download failed · Retry" = "Download failed · Retry";
-"Install and relaunch" = "Install and relaunch";
 "Update now" = "Update now";
 "Later" = "Later";
 "Update explanation" = "MagicEFI Plus will verify the update, close and reopen automatically.";
 "No release notes" = "No release notes available.";
 "Installed version" = "Installed version";
 "Latest version" = "Latest version";
+"Waiting for EFI operations…" = "Waiting for EFI operations…";

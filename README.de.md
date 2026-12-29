@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · **🇩🇪 Deutsch** · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.19
+# MagicEFI Plus 0.8.20
 
 Verwalte interne und externe USB-EFI-Partitionen über die macOS-Menüleiste.
 
-[![Universelle App laden](Screenshots/Download-de.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.19/MagicEFIPlus-0.8.19-build35-Universal.zip)
+[![Universelle App laden](Screenshots/Download-de.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-build36-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.19/MagicEFIPlus-0.8.19-Source.zip) · [Änderungen](CHANGELOG.md) · [Fehler melden](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-Source.zip) · [Änderungen](CHANGELOG.md) · [Fehler melden](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[EFI-Werkzeuge im Vergleich →](COMPARISON.de.md)**
 
@@ -24,7 +24,7 @@ Verwalte EFI-Partitionen direkt über die Menüleiste ab macOS 13.5. Die Univers
 
 ## Updates
 
-Beim Start und alle 24 Stunden zeigt die App verfügbare Updates mit Versionshinweisen an. „Jetzt aktualisieren“ prüft das Update und startet die App nach Abschluss laufender EFI-Vorgänge neu. Mit „Später“ verschiebst du die Installation.
+Beim Start und alle 15 Minuten zeigt die App verfügbare Updates mit Versionshinweisen an. „Jetzt aktualisieren“ prüft das Update und startet die App nach Abschluss laufender EFI-Vorgänge neu. Mit „Später“ verschiebst du die Installation.
 
 <details>
 <summary>EFI-Partitionen unterscheiden</summary>
