@@ -28,6 +28,10 @@ Designed primarily for Hackintosh and Intel Macs. App launch has been confirmed 
 
 MagicEFI Plus checks for stable releases at launch and every 24 hours. Starting with 0.8.18, a dialog shows the GitHub release notes. Choose “Update now” to download and verify the update. Once EFI operations finish, the app closes, installs the update and reopens automatically. Choose “Later” to defer installation and return to it from the menu. “Download ZIP automatically” allows downloads before approval. The app folder must be writable. A hidden .MagicEFIPlus-… folder keeps the previous copy.
 
+**What changed in 0.8.19?** The number in parentheses is the build. For example, 0.8.18 (34) is newer than 0.8.18 (33). Starting with 0.8.19, the updater checks both numbers. To check now, open **Settings → Check for updates**. If you are still on 0.8.15 or earlier, install the universal ZIP manually.
+
+<img src="Screenshots/UpdateGuide.png" width="448" alt="Example version check and update steps">
+
 <details>
 <summary>Drives, OpenCore and backups</summary>
 

@@ -26,6 +26,10 @@ Gestiona las particiones EFI desde la barra de menús de macOS 13.5 o posterior.
 
 MagicEFI Plus busca versiones estables al iniciar y cada 24 horas. Desde la 0.8.18, el aviso muestra los cambios publicados en GitHub. Pulsa «Actualizar ahora» para descargar y verificar la nueva versión. Cuando terminen las operaciones EFI, la aplicación se cerrará, se actualizará y volverá a abrirse. Si eliges «Más tarde», puedes retomar la actualización desde el menú. La opción «Descargar ZIP automáticamente» permite anticipar la descarga sin instalarla. La carpeta de la aplicación debe permitir escritura. La copia anterior se conserva en una carpeta oculta .MagicEFIPlus-… junto a la aplicación.
 
+**¿Qué cambia en la 0.8.19?** El número entre paréntesis indica la compilación. Por ejemplo, la 0.8.18 (34) es posterior a la 0.8.18 (33). Desde la 0.8.19, el actualizador compara ambos números. Para comprobarlo, abre **Ajustes → Buscar actualizaciones**. Si aún usas la 0.8.15 o una anterior, instala el ZIP universal manualmente.
+
+<img src="Screenshots/UpdateGuide.png" width="448" alt="Ejemplo de comprobación de versiones y pasos de actualización">
+
 <details>
 <summary>Identifica cada EFI</summary>
 
