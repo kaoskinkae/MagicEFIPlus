@@ -10,6 +10,8 @@ Manage internal and USB EFI partitions from the macOS menu bar.
 
 [Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
+**[EFI failed to unmount? See the Spotlight case and screenshots](EFI-unmount.md)**
+
 **[Compare EFI mounting tools →](COMPARISON.md)**
 
 <a href="https://developer.apple.com/xcode/swiftui/"><img src="https://developer.apple.com/assets/elements/icons/swiftui/swiftui-96x96_2x.png" width="24" height="24" align="middle" alt="SwiftUI"> <strong>Built with SwiftUI</strong></a> · macOS 13.5+ · Intel / Apple Silicon
