@@ -64,3 +64,9 @@
 "Installed version" = "Installed version";
 "Latest version" = "Latest version";
 "Waiting for EFI operations…" = "Waiting for EFI operations…";
+"Protect EFIs from Spotlight" = "Protect EFIs from Spotlight";
+"Spotlight protection details" = "Disables indexing and search on each EFI mounted for writing. Turning this off leaves existing exclusions in place.";
+"Mounted without Spotlight protection" = "EFI mounted. Spotlight protection could not be applied.";
+"Check updates and history" = "Updates and history";
+"Previous version" = "Previous version";
+"What’s new in" = "What’s new in";

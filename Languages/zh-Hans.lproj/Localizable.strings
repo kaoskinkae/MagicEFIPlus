@@ -64,3 +64,9 @@
 "Installed version" = "已安装版本";
 "Latest version" = "最新版本";
 "Waiting for EFI operations…" = "正在等待 EFI 操作完成…";
+"Protect EFIs from Spotlight" = "保护 EFI 免受 Spotlight 索引";
+"Spotlight protection details" = "对每个以读写方式挂载的 EFI 停用索引和搜索。关闭此选项会保留已有的排除设置。";
+"Mounted without Spotlight protection" = "EFI 已挂载，未能应用 Spotlight 保护。";
+"Check updates and history" = "更新和历史记录";
+"Previous version" = "历史版本";
+"What’s new in" = "更新内容";

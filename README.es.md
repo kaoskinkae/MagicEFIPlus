@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · **🇪🇸 Español** · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.20
+# MagicEFI Plus 0.8.21
 
 Gestiona las particiones EFI de discos internos y USB desde la barra de menús de macOS.
 
-[![Descargar aplicación universal](Screenshots/Download-es.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-build36-Universal.zip)
+[![Descargar aplicación universal](Screenshots/Download-es.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.21/MagicEFIPlus-0.8.21-build37-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-Source.zip) · [Historial](CHANGELOG.md) · [Informar de un error](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.21/MagicEFIPlus-0.8.21-Source.zip) · [Historial](CHANGELOG.md) · [Informar de un error](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[Comparar herramientas para montar EFI →](COMPARISON.es.md)**
 

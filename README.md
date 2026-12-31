@@ -2,13 +2,15 @@
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.20
+# MagicEFI Plus 0.8.21
 
 Manage internal and USB EFI partitions from the macOS menu bar.
 
-[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-build36-Universal.zip)
+[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.21/MagicEFIPlus-0.8.21-build37-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.20/MagicEFIPlus-0.8.20-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.21/MagicEFIPlus-0.8.21-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+
+**New in 0.8.21** · Open **Updates and history** in Settings to review changes by version. Optional Spotlight protection disables indexing and search on each EFI mounted for writing. It is off by default. Existing exclusions persist after you switch it off.
 
 **[EFI failed to unmount? See the Spotlight case and screenshots](EFI-unmount.md)**
 

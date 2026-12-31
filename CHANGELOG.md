@@ -1,5 +1,10 @@
 # MagicEFI Plus release notes
 
+## 0.8.21 — Spotlight protection and release history
+
+- In Settings, enable Protect EFIs from Spotlight to disable indexing and search when mounting an EFI for writing. The option is off by default. It skips read-only mounts. Switching it off leaves existing exclusions in place.
+- Open Updates and history to compare installed and published builds and read changes grouped by version, even when the app is up to date.
+
 ## 0.8.20 — One-click updates and a visible EFI unmount button
 
 MagicEFI Plus checks for new releases at launch, every 15 minutes and when reopening the menu after at least a minute. Choose Update now once to download, verify, install and relaunch. The app waits for active EFI operations and uses temporary storage instead of Downloads.

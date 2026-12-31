@@ -64,3 +64,9 @@
 "Installed version" = "Versione installata";
 "Latest version" = "Ultima versione";
 "Waiting for EFI operations…" = "In attesa delle operazioni EFI…";
+"Protect EFIs from Spotlight" = "Proteggi le EFI da Spotlight";
+"Spotlight protection details" = "Disattiva indicizzazione e ricerca su ogni EFI montata in scrittura. Le esclusioni restano attive se disabiliti questa opzione.";
+"Mounted without Spotlight protection" = "EFI montata. Impossibile applicare la protezione da Spotlight.";
+"Check updates and history" = "Aggiornamenti e cronologia";
+"Previous version" = "Versione precedente";
+"What’s new in" = "Novità di";

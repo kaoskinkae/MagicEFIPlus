@@ -114,9 +114,17 @@ struct DiskError: LocalizedError {
 }
 enum Disks {
     static func run(_ args: [String], admin: Bool = false) throws -> Data {
+        if admin { return try privileged("/usr/sbin/diskutil " + args.joined(separator:" ")) }
+        return try execute(args,admin:false)
+    }
+    private static func privileged(_ command:String) throws -> Data {
+        // Pass the script as data, never interpolate a volume name into AppleScript.
+        try execute(["-e","on run argv","-e","do shell script (item 1 of argv) with administrator privileges","-e","end run",command],admin:true)
+    }
+    private static func execute(_ args:[String], admin:Bool) throws -> Data {
         let p = Process(), pipe = Pipe()
         p.executableURL = URL(fileURLWithPath: admin ? "/usr/bin/osascript" : "/usr/sbin/diskutil")
-        p.arguments = admin ? ["-e", "do shell script \"/usr/sbin/diskutil \(args.joined(separator: " "))\" with administrator privileges"] : args
+        p.arguments = args
         p.standardOutput = pipe
         p.standardError = admin ? pipe : FileHandle.nullDevice
         try p.run()
@@ -330,7 +338,34 @@ enum Disks {
         else { throw DiskError("The drive changed or has no UUID. Refresh the list.") }
         return current
     }
-    static func toggle(_ d:Drive, readOnly:Bool) throws {
+    static func protectedMount(_ drive:Drive) throws -> String {
+        guard drive.id.wholeMatch(of:#/disk[0-9]+s[0-9]+/#) != nil,
+              let uuid = UUID(uuidString:drive.uuid), !drive.mounted else {
+            throw DiskError("The drive changed or has no UUID. Refresh the list.")
+        }
+        // Verify the live partition both before mounting and before changing Spotlight.
+        return #"""
+        disk=/dev/\#(drive.id)
+        field() { /usr/bin/plutil -extract "$1" raw -o - -; }
+        matches() {
+            [ "$(printf '%s' "$info" | field DiskUUID | /usr/bin/tr a-f A-F)" = "\#(uuid.uuidString)" ] &&
+            [ "$(printf '%s' "$info" | field Content)" = EFI ]
+        }
+        info=$(/usr/sbin/diskutil info -plist "$disk") && matches || exit 1
+        /usr/sbin/diskutil mount "$disk" || exit 1
+        protect() {
+            info=$(/usr/sbin/diskutil info -plist "$disk") && matches || return 1
+            path=$(printf '%s' "$info" | field MountPoint) || return 1
+            case "$path" in /Volumes/?*) ;; *) return 1 ;; esac
+            info=$(/usr/sbin/diskutil info -plist "$path") && matches || return 1
+            [ "$(printf '%s' "$info" | field DeviceNode)" = "$disk" ] || return 1
+            [ "$(printf '%s' "$info" | field MountPoint)" = "$path" ] || return 1
+            /usr/bin/mdutil -d "$path"
+        }
+        protect || echo MAGIC_EFI_SPOTLIGHT_FAILED
+        """#
+    }
+    static func toggle(_ d:Drive, readOnly:Bool, protect:Bool) throws {
         let current = try validated(d)
         if current.mounted {
             // Target only the selected partition. Never force or eject the whole drive.
@@ -338,6 +373,11 @@ enum Disks {
             let result = try info(["info","-plist",current.id])
             guard (result["MountPoint"] as? String ?? "").isEmpty else {
                 throw DiskError("The disk operation failed or was canceled.")
+            }
+        } else if protect && !readOnly {
+            let result = try privileged(protectedMount(current))
+            if String(decoding:result,as:UTF8.self).contains("MAGIC_EFI_SPOTLIGHT_FAILED") {
+                throw DiskError("Mounted without Spotlight protection")
             }
         } else {
             _ = try run(readOnly ? ["mount","readOnly",current.id] : ["mount",current.id],admin:true)
@@ -390,7 +430,7 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.20"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.21"
     static let build = Int(Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "") ?? 0
     static let display = installed + " (" + String(build) + ")"
     struct Release: Decodable {
@@ -418,6 +458,11 @@ enum ReleaseCheck {
         return local == remote ? number > buildNumber : local.lexicographicallyPrecedes(remote)
     }
     static func fetch() async throws -> Release {
+        let items = try await history()
+        guard let release = items.first, release.package != nil else { throw URLError(.cannotParseResponse) }
+        return release
+    }
+    static func history() async throws -> [Release] {
         let url = URL(string:"https://api.github.com/repos/kaoskinkae/MagicEFIPlus/releases?per_page=100")!
         var request = URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:10)
         request.setValue("MagicEFIPlus",forHTTPHeaderField:"User-Agent")
@@ -426,12 +471,11 @@ enum ReleaseCheck {
         let (data,response) = try await session.data(for:request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {throw URLError(.badServerResponse)}
         let items = try JSONDecoder().decode([Release].self,from:data)
-        guard let release = stableRelease(items), release.package != nil else { throw URLError(.cannotParseResponse) }
-        return release
+        return stableHistory(items)
     }
-    static func stableRelease(_ items:[Release]) -> Release? {
+    static func stableHistory(_ items:[Release]) -> [Release] {
         items.filter { !$0.draft && !$0.prerelease && rank($0.tag_name) != nil }
-            .max { rank($0.tag_name)!.lexicographicallyPrecedes(rank($1.tag_name)!) }
+            .sorted { rank($1.tag_name)!.lexicographicallyPrecedes(rank($0.tag_name)!) }
     }
 }
 
@@ -635,20 +679,23 @@ private struct LoaderDot: View {
         failed = false
         Task {
             do {
-                let release = try await ReleaseCheck.fetch()
+                let items = try await ReleaseCheck.history()
+                guard let release = items.first, release.package != nil else { throw URLError(.cannotParseResponse) }
                 checking = false
                 guard !scheduled || automatic else { return }
                 package = release.package
                 latestTag = release.tag_name
-                notes = release.body?.trimmingCharacters(in:.whitespacesAndNewlines) ?? ""
+                history = items
                 UserDefaults.standard.set(Date(),forKey:"lastSuccessfulUpdateCheck")
                 if available {
                     if !scheduled || deferredID != latestDisplay || Date() >= deferredUntil { offer() }
                 }
                 else if !scheduled {
                     let alert = NSAlert()
+                    alert.icon = MantaIcon.artwork
                     alert.messageText = localized("Up to date")
                     alert.informativeText = versionSummary
+                    addHistory(to:alert)
                     NSApp.activate(ignoringOtherApps:true)
                     alert.runModal()
                 }
@@ -664,7 +711,7 @@ private struct LoaderDot: View {
             }
         }
     }
-    private var notes = ""
+    private var history = [ReleaseCheck.Release]()
     private var presenting = false
     private var approvedTag: String?
     private var diskOperations = 0
@@ -681,16 +728,39 @@ private struct LoaderDot: View {
         localized("Installed version") + " · " + ReleaseCheck.display + "\n" +
         localized("Latest version") + " · " + latestDisplay
     }
-    func offer() {
-        guard available, !presenting, approvedTag == nil, !checking else { return }
-        presenting = true
-        defer { presenting = false }
-        let tag = latestTag
-        let alert = NSAlert()
-        alert.icon = MantaIcon.artwork
-        alert.messageText = localized("Update available") + " · MagicEFI Plus " + tag
-        alert.informativeText = versionSummary + "\n\n" + localized("Update explanation")
-        let scroll = NSScrollView(frame:NSRect(x:0,y:0,width:360,height:160))
+    private func bulletNotes(_ item:ReleaseCheck.Release) -> String {
+        let spanish = Languages.index(UserDefaults.standard.string(forKey:"language") ?? "auto") == Languages.index("es")
+        let changes:[String]
+        switch (item.tag_name,item.package?.build(for:item.tag_name)) {
+        case ("v0.8.21",37):
+            changes = spanish ? ["Protección opcional frente a Spotlight en las EFI que montes con escritura.", "Historial de novedades por versión en Ajustes y en el aviso de actualización."] :
+                ["Optional Spotlight protection for writable EFI mounts.", "Release history grouped by version in Settings and update alerts."]
+        case ("v0.8.20",36):
+            changes = spanish ? ["Actualización automática tras confirmar, sin gestionar el ZIP.", "Botón rojo para desmontar la EFI junto a Finder.", "Pulsa la manta en Ajustes para ver los créditos animados."] :
+                ["Automatic installation after approval, with no ZIP to manage.", "Red EFI unmount button beside Finder.", "Click the manta in Settings to replay the animated credits."]
+        case ("v0.8.19",35):
+            changes = spanish ? ["El aviso muestra las versiones y sus compilaciones.", "Se detectan nuevas compilaciones de la misma versión."] :
+                ["The update window shows versions and build numbers.", "New builds of the same version are detected."]
+        case ("v0.8.18",34):
+            changes = spanish ? ["Nueva manta en la aplicación y la barra de menús.", "Puedes revisar los cambios y elegir cuándo actualizar."] :
+                ["New manta icon in the app and menu bar.", "Review changes and choose when to update."]
+        case ("v0.8.17",32):
+            changes = spanish ? ["El disco activo de macOS conserva su icono verde al abrir y actualizar la lista."] :
+                ["The active macOS drive keeps its green icon during refresh."]
+        default:
+            changes = (item.body ?? "").components(separatedBy:.newlines).compactMap { line in
+                var clean = line.trimmingCharacters(in:.whitespaces).replacingOccurrences(of:"**",with:"")
+                for prefix in ["- ","* ","• ","### ","## ","# "] where clean.hasPrefix(prefix) {
+                    clean.removeFirst(prefix.count)
+                    break
+                }
+                return clean.isEmpty ? nil : clean
+            }
+        }
+        return changes.isEmpty ? localized("No release notes") : changes.map { "• " + $0 }.joined(separator:"\n")
+    }
+    private func addHistory(to alert:NSAlert) {
+        let scroll = NSScrollView(frame:NSRect(x:0,y:0,width:400,height:260))
         scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
         let text = NSTextView(frame:NSRect(origin:.zero,size:scroll.contentSize))
@@ -700,9 +770,40 @@ private struct LoaderDot: View {
         text.textContainer?.widthTracksTextView = true
         text.textContainerInset = NSSize(width:6,height:6)
         text.font = .systemFont(ofSize:13)
-        text.string = notes.isEmpty ? localized("No release notes") : notes
+        let content = NSMutableAttributedString(string:"")
+        for (index,item) in history.enumerated() {
+            let number = item.package?.build(for:item.tag_name)
+            let current = ReleaseCheck.rank(item.tag_name) == ReleaseCheck.rank(ReleaseCheck.installed)
+            let label = current && (number == nil || number == ReleaseCheck.build) ? "Installed version" :
+                (ReleaseCheck.newer(item.tag_name) || ReleaseCheck.isUpgrade(item.tag_name,number ?? 0) ? "Update available" : "Previous version")
+            let version = item.tag_name + (number.map { " (\($0))" } ?? "")
+            let title = localized("What’s new in") + " " + version + " · " + localized(label)
+            content.append(NSAttributedString(string:(index == 0 ? "" : "\n\n") + title + "\n",
+                attributes:[.font:NSFont.boldSystemFont(ofSize:13),.foregroundColor:NSColor.labelColor]))
+            let notes = bulletNotes(item)
+            content.append(NSAttributedString(string:notes,
+                attributes:[.font:NSFont.systemFont(ofSize:13),.foregroundColor:NSColor.labelColor]))
+        }
+        text.textStorage?.setAttributedString(content)
+        text.maxSize = NSSize(width:CGFloat.greatestFiniteMagnitude,height:CGFloat.greatestFiniteMagnitude)
+        text.textContainer?.containerSize = NSSize(width:scroll.contentSize.width-12,height:CGFloat.greatestFiniteMagnitude)
+        if let container = text.textContainer, let layout = text.layoutManager {
+            layout.ensureLayout(for:container)
+            text.setFrameSize(NSSize(width:scroll.contentSize.width,height:ceil(layout.usedRect(for:container).height)+16))
+        }
         scroll.documentView = text
         alert.accessoryView = scroll
+    }
+    func offer() {
+        guard available, !presenting, approvedTag == nil, !checking else { return }
+        presenting = true
+        defer { presenting = false }
+        let tag = latestTag
+        let alert = NSAlert()
+        alert.icon = MantaIcon.artwork
+        alert.messageText = localized("Update available") + " · MagicEFI Plus " + tag
+        alert.informativeText = versionSummary + "\n\n" + localized("Update explanation")
+        addHistory(to:alert)
         alert.addButton(withTitle:localized("Update now"))
         alert.addButton(withTitle:localized("Later")).keyEquivalent = "\u{1b}"
         NSApp.activate(ignoringOtherApps:true)
@@ -790,6 +891,7 @@ struct MainView: View {
     @State var drives = [Drive]()
     @State var busy = false
     @State var message = ""
+    @AppStorage("protectSpotlight") var protectSpotlight = false
     @AppStorage("openAfterMount") var openAfterMount = false
     @AppStorage("favoriteEFIs") var favorites = ""
     @State private var backingUp = false
@@ -896,6 +998,7 @@ struct MainView: View {
     func refresh(_ drive: Drive? = nil, readOnly:Bool = false) {
         if backingUp && drive != nil {return}
         guard !busy else { if drive == nil { pending = true }; return }
+        let protect = protectSpotlight
         let detailed = descriptions
         updates.beginDiskOperation()
         busy = true
@@ -910,7 +1013,7 @@ struct MainView: View {
             bootUUID = BootSource.read()
             do {
                 drives = try await Task.detached {
-                    if let drive { try Disks.toggle(drive,readOnly:readOnly) }
+                    if let drive { try Disks.toggle(drive,readOnly:readOnly,protect:protect) }
                     // Publish once, after APFS detection confirms the active macOS icon.
                     return try Disks.scan(descriptions:detailed)
                 }.value
@@ -921,7 +1024,10 @@ struct MainView: View {
             } catch {
                 message = error.localizedDescription
                 if drive != nil {
-                    let alert = NSAlert(error:error)
+                    pending = true
+                    let alert = NSAlert()
+                    alert.alertStyle = .warning
+                    alert.messageText = tr(message)
                     NSApp.activate(ignoringOtherApps:true)
                     alert.runModal()
                 }
@@ -1093,7 +1199,7 @@ struct MainView: View {
                         Toggle(tr("Check for updates at launch"),isOn:$checkAtLaunch)
                             .onChange(of:checkAtLaunch) { enabled in if enabled {updates.check(); updates.checkLoaders()} else {updates.loaderTags.removeAll(); updates.resetLoaderDates()} }
                         HStack {
-                            Button(tr("Check for updates")) {updates.check(); updates.checkLoaders(force:true)}.disabled(updates.checking || updates.downloading || updates.awaitingInstall)
+                            Button(tr("Check updates and history")) {updates.check(); updates.checkLoaders(force:true)}.disabled(updates.checking || updates.downloading || updates.awaitingInstall)
                             Spacer()
                             if updates.checking { Text(tr("Checking…")) }
                             else if updates.failed { Text(tr("Check failed")).foregroundStyle(.orange) }
@@ -1117,6 +1223,9 @@ struct MainView: View {
                             Text(tr("Boot EFI unconfirmed")).font(.caption).foregroundStyle(.secondary)
                         }
                         Toggle(tr("Open Finder after mounting"),isOn:$openAfterMount)
+                        Toggle(tr("Protect EFIs from Spotlight"),isOn:$protectSpotlight)
+                        Text(tr("Spotlight protection details"))
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                         Toggle(tr("Glass appearance"), isOn: $glassRows)
                         Toggle(tr("Show credits at launch"),isOn:$credits)
                         Toggle(tr("Show drive details"),isOn:$descriptions)
@@ -1430,7 +1539,7 @@ private struct DesktopCredits: View {
         if CommandLine.arguments.contains("--test-release") || CommandLine.arguments.contains("--test-versions") {
             let fixtures = #"[{"tag_name":"v1.0.0","draft":false,"prerelease":false},{"tag_name":"v1.1.0","draft":false,"prerelease":false,"body":"Changes"},{"tag_name":"v1.2.0","draft":true,"prerelease":false},{"tag_name":"v2.0.0","draft":false,"prerelease":true}]"#
             guard let releases = try? JSONDecoder().decode([ReleaseCheck.Release].self,from:Data(fixtures.utf8)),
-                  ReleaseCheck.stableRelease(releases)?.body == "Changes",
+                  ReleaseCheck.stableHistory(releases).map({$0.tag_name}) == ["v1.1.0","v1.0.0"],
                   ReleaseCheck.isUpgrade("v0.8.18",34,from:"0.8.18",buildNumber:33),
                   !ReleaseCheck.isUpgrade("v0.8.18",34,from:"0.8.18",buildNumber:34),
                   !ReleaseCheck.isUpgrade("v0.8.18",33,from:"0.8.18",buildNumber:34),
