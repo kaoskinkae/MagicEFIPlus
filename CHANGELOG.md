@@ -1,5 +1,11 @@
 # MagicEFI Plus release notes
 
+## 0.8.22 — Redesigned update window
+
+- Compare installed and available builds above a scrollable history of changes.
+- Skip a build, ask for a reminder in 24 hours or install immediately. Manual checks still show skipped builds.
+- Optionally enable automatic download and installation of future updates. This is off by default.
+
 ## 0.8.21 — Spotlight protection and release history
 
 - In Settings, enable Protect EFIs from Spotlight to disable indexing and search when mounting an EFI for writing. The option is off by default. It skips read-only mounts. Switching it off leaves existing exclusions in place.

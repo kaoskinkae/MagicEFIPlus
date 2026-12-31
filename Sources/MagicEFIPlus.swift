@@ -430,7 +430,7 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.21"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.22"
     static let build = Int(Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "") ?? 0
     static let display = installed + " (" + String(build) + ")"
     struct Release: Decodable {
@@ -657,8 +657,14 @@ private struct LoaderDot: View {
     }
     private var timer: Timer?
     private var lastAttempt: Date?
-    private var deferredID = ""
-    private var deferredUntil = Date.distantPast
+    private var deferredID: String {
+        get { UserDefaults.standard.string(forKey:"deferredRelease") ?? "" }
+        set { UserDefaults.standard.set(newValue,forKey:"deferredRelease") }
+    }
+    private var deferredUntil: Date {
+        get { UserDefaults.standard.object(forKey:"deferredUntil") as? Date ?? .distantPast }
+        set { UserDefaults.standard.set(newValue,forKey:"deferredUntil") }
+    }
     func start() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval:900, repeats:true) { _ in
@@ -688,16 +694,19 @@ private struct LoaderDot: View {
                 history = items
                 UserDefaults.standard.set(Date(),forKey:"lastSuccessfulUpdateCheck")
                 if available {
-                    if !scheduled || deferredID != latestDisplay || Date() >= deferredUntil { offer() }
-                }
-                else if !scheduled {
-                    let alert = NSAlert()
-                    alert.icon = MantaIcon.artwork
-                    alert.messageText = localized("Up to date")
-                    alert.informativeText = versionSummary
-                    addHistory(to:alert)
-                    NSApp.activate(ignoringOtherApps:true)
-                    alert.runModal()
+                    let prefs = UserDefaults.standard
+                    if scheduled {
+                        guard prefs.string(forKey:"skippedRelease") != latestDisplay,
+                              deferredID != latestDisplay || Date() >= deferredUntil else { return }
+                        if prefs.bool(forKey:"installFutureUpdates") && downloadError != latestTag {
+                            approvedTag = latestTag
+                            download(latestTag)
+                            return
+                        }
+                    }
+                    offer()
+                } else if !scheduled {
+                    showHistory()
                 }
             } catch {
                 checking = false
@@ -724,14 +733,13 @@ private struct LoaderDot: View {
     private func localized(_ key:String) -> String {
         Languages.value(key, UserDefaults.standard.string(forKey:"language") ?? "auto")
     }
-    private var versionSummary: String {
-        localized("Installed version") + " · " + ReleaseCheck.display + "\n" +
-        localized("Latest version") + " · " + latestDisplay
-    }
     private func bulletNotes(_ item:ReleaseCheck.Release) -> String {
         let spanish = Languages.index(UserDefaults.standard.string(forKey:"language") ?? "auto") == Languages.index("es")
         let changes:[String]
         switch (item.tag_name,item.package?.build(for:item.tag_name)) {
+        case ("v0.8.22",38):
+            changes = spanish ? ["Nueva ventana con historial de versiones y novedades.", "Puedes omitir esta versión, aplazar el aviso 24 horas o instalar ahora.", "Instalación automática opcional para futuras actualizaciones."] :
+                ["New update window with release history.", "Skip this build, get a reminder in 24 hours or install now.", "Optional automatic installation for future updates."]
         case ("v0.8.21",37):
             changes = spanish ? ["Protección opcional frente a Spotlight en las EFI que montes con escritura.", "Historial de novedades por versión en Ajustes y en el aviso de actualización."] :
                 ["Optional Spotlight protection for writable EFI mounts.", "Release history grouped by version in Settings and update alerts."]
@@ -759,63 +767,36 @@ private struct LoaderDot: View {
         }
         return changes.isEmpty ? localized("No release notes") : changes.map { "• " + $0 }.joined(separator:"\n")
     }
-    private func addHistory(to alert:NSAlert) {
-        let scroll = NSScrollView(frame:NSRect(x:0,y:0,width:400,height:260))
-        scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
-        let text = NSTextView(frame:NSRect(origin:.zero,size:scroll.contentSize))
-        text.isEditable = false
-        text.isVerticallyResizable = true
-        text.autoresizingMask = [.width]
-        text.textContainer?.widthTracksTextView = true
-        text.textContainerInset = NSSize(width:6,height:6)
-        text.font = .systemFont(ofSize:13)
-        let content = NSMutableAttributedString(string:"")
-        for (index,item) in history.enumerated() {
-            let number = item.package?.build(for:item.tag_name)
-            let current = ReleaseCheck.rank(item.tag_name) == ReleaseCheck.rank(ReleaseCheck.installed)
-            let label = current && (number == nil || number == ReleaseCheck.build) ? "Installed version" :
-                (ReleaseCheck.newer(item.tag_name) || ReleaseCheck.isUpgrade(item.tag_name,number ?? 0) ? "Update available" : "Previous version")
-            let version = item.tag_name + (number.map { " (\($0))" } ?? "")
-            let title = localized("What’s new in") + " " + version + " · " + localized(label)
-            content.append(NSAttributedString(string:(index == 0 ? "" : "\n\n") + title + "\n",
-                attributes:[.font:NSFont.boldSystemFont(ofSize:13),.foregroundColor:NSColor.labelColor]))
-            let notes = bulletNotes(item)
-            content.append(NSAttributedString(string:notes,
-                attributes:[.font:NSFont.systemFont(ofSize:13),.foregroundColor:NSColor.labelColor]))
-        }
-        text.textStorage?.setAttributedString(content)
-        text.maxSize = NSSize(width:CGFloat.greatestFiniteMagnitude,height:CGFloat.greatestFiniteMagnitude)
-        text.textContainer?.containerSize = NSSize(width:scroll.contentSize.width-12,height:CGFloat.greatestFiniteMagnitude)
-        if let container = text.textContainer, let layout = text.layoutManager {
-            layout.ensureLayout(for:container)
-            text.setFrameSize(NSSize(width:scroll.contentSize.width,height:ceil(layout.usedRect(for:container).height)+16))
-        }
-        scroll.documentView = text
-        alert.accessoryView = scroll
-    }
     func offer() {
-        guard available, !presenting, approvedTag == nil, !checking else { return }
+        guard available else { return }
+        showHistory()
+    }
+
+    private func showHistory() {
+        guard !presenting, approvedTag == nil, !checking, !downloading else { return }
         presenting = true
         defer { presenting = false }
         let tag = latestTag
-        let alert = NSAlert()
-        alert.icon = MantaIcon.artwork
-        alert.messageText = localized("Update available") + " · MagicEFI Plus " + tag
-        alert.informativeText = versionSummary + "\n\n" + localized("Update explanation")
-        addHistory(to:alert)
-        alert.addButton(withTitle:localized("Update now"))
-        alert.addButton(withTitle:localized("Later")).keyEquivalent = "\u{1b}"
-        NSApp.activate(ignoringOtherApps:true)
-        LaunchCredits.current?.dismiss()
-        alert.window.level = .floating
-        guard alert.runModal() == .alertFirstButtonReturn, tag == latestTag else {
+        let entries = history.map { item in
+            UpdateEntry(version:String(item.tag_name.drop(while: { $0 == "v" })),
+                        changes:bulletNotes(item).components(separatedBy:"\n"))
+        }
+        let panel = UpdatePanel()
+        let choice = panel.show(UpdateContent(entries:entries,installed:ReleaseCheck.display,
+                                             latest:latestDisplay,available:available))
+        guard available, tag == latestTag else { return }
+        let prefs = UserDefaults.standard
+        if choice == .skip {
+            prefs.set(latestDisplay, forKey:"skippedRelease")
+        } else if choice == .install {
+            prefs.removeObject(forKey:"skippedRelease")
+            approvedTag = tag
+            download(tag)
+        } else {
+            prefs.removeObject(forKey:"skippedRelease")
             deferredID = latestDisplay
             deferredUntil = Date().addingTimeInterval(86400)
-            return
         }
-        approvedTag = tag
-        download(tag)
     }
     private func finishIfReady() {
         guard approvedTag == latestTag, let file = verifiedFile, !downloading,
@@ -823,6 +804,121 @@ private struct LoaderDot: View {
         verifiedFile = nil
         install(file)
         approvedTag = nil
+    }
+}
+
+private struct UpdateEntry {
+    let version:String
+    let changes:[String]
+}
+
+private enum UpdateChoice { case skip, later, install }
+
+@MainActor private final class UpdatePanel: NSObject, NSWindowDelegate {
+    private var choice = UpdateChoice.later
+    func windowWillClose(_ notification:Notification) { NSApp.stopModal() }
+
+    func show(_ content:UpdateContent) -> UpdateChoice {
+        let window = NSWindow(contentRect:NSRect(x:0,y:0,width:600,height:660),
+                              styleMask:[.titled,.closable,.resizable],backing:.buffered,defer:false)
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.title = "MagicEFI Plus"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        var view = content
+        view.choose = { [weak self] value in
+            self?.choice = value
+            NSApp.stopModal()
+        }
+        let host = NSHostingView(rootView:view)
+        host.sizingOptions = []
+        window.contentView = host
+        window.contentMinSize = NSSize(width:560,height:350)
+        window.setContentSize(NSSize(width:600,height:min(660,(NSScreen.main?.visibleFrame.height ?? 740)-64)))
+        window.center()
+        window.level = .floating
+        LaunchCredits.current?.dismiss()
+        NSApp.activate(ignoringOtherApps:true)
+        window.makeKeyAndOrderFront(nil)
+        NSApp.runModal(for:window)
+        window.delegate = nil
+        window.orderOut(nil)
+        return choice
+    }
+}
+
+private struct UpdateContent: View {
+    let entries:[UpdateEntry]
+    let installed, latest:String
+    let available:Bool
+    var choose:(UpdateChoice)->Void = { _ in }
+    @AppStorage("language") private var language = "auto"
+    @AppStorage("installFutureUpdates") private var installFuture = false
+    @AppStorage("checkAtLaunch") private var checks = true
+    private func tr(_ key:String)->String { Languages.value(key,language) }
+    private var heading: some View {
+            HStack(spacing:12) {
+                Image(nsImage:MantaIcon.artwork).resizable().scaledToFit().frame(width:58,height:58)
+                VStack(alignment:.leading,spacing:6) {
+                    Text(available ? tr("New MagicEFI Plus release") : "MagicEFI Plus · " + tr("Up to date")).font(.headline)
+                    Text(verbatim:"\(tr("Latest version")) \(latest)   ·   \(tr("Installed version")) \(installed)")
+                        .font(.system(size:12)).fixedSize(horizontal:false,vertical:true)
+                }
+            }
+    }
+    private var releaseList: some View {
+            ScrollView {
+                LazyVStack(alignment:.leading,spacing:16) {
+                    ForEach(entries.indices,id:\.self) { i in
+                        let item = entries[i]
+                        VStack(alignment:.leading,spacing:3) {
+                            Text(tr("What’s new in")+" MagicEFI Plus "+item.version)
+                                .font(.system(size:15,weight:.bold)).padding(.bottom,7)
+                            ForEach(item.changes.indices,id:\.self) { j in
+                                HStack(alignment:.firstTextBaseline,spacing:7) {
+                                    Text("•")
+                                    Text(String(item.changes[j].drop(while:{ $0 == "•" || $0 == " " })))
+                                        .fixedSize(horizontal:false,vertical:true)
+                                }.padding(.leading,23)
+                            }
+                        }
+                    }
+                }.frame(maxWidth:.infinity,alignment:.leading).padding(11).textSelection(.enabled)
+            }.background(Color.primary.opacity(0.025))
+                .overlay(RoundedRectangle(cornerRadius:6).stroke(Color.secondary.opacity(0.35)))
+    }
+    private var preference: some View {
+            Toggle(tr("Install future updates automatically"),isOn:Binding(
+                get:{installFuture && checks},set:{ enabled in
+                    if enabled { checks = true }
+                    installFuture = enabled
+                })).toggleStyle(.checkbox).font(.system(size:12))
+    }
+    private var actionShape: ButtonBorderShape {
+        if #available(macOS 14, *) { return .capsule }
+        return .roundedRectangle
+    }
+    private var actions: some View {
+            HStack(spacing:12) {
+                if available {
+                    Button(tr("Skip this version")) { choose(.skip) }
+                    Spacer(minLength:0)
+                    Button(tr("Remind me later")) { choose(.later) }.keyboardShortcut(.cancelAction)
+                    Button(tr("Install update")) { choose(.install) }.buttonStyle(.borderedProminent).tint(.blue).keyboardShortcut(.defaultAction)
+                } else {
+                    Spacer()
+                    Button("OK") { choose(.later) }.keyboardShortcut(.defaultAction)
+                }
+            }.controlSize(.large).buttonBorderShape(actionShape)
+    }
+    var body: some View {
+        VStack(alignment:.leading,spacing:10) {
+            heading
+            releaseList
+            preference
+            actions
+        }.padding(.horizontal,20).padding(.bottom,16).padding(.top,6)
     }
 }
 
@@ -1197,7 +1293,7 @@ struct MainView: View {
                             ForEach(Languages.codes.indices,id: \.self) { i in Text(Languages.names[i]).tag(Languages.codes[i]) }
                         }.pickerStyle(.menu)
                         Toggle(tr("Check for updates at launch"),isOn:$checkAtLaunch)
-                            .onChange(of:checkAtLaunch) { enabled in if enabled {updates.check(); updates.checkLoaders()} else {updates.loaderTags.removeAll(); updates.resetLoaderDates()} }
+                            .onChange(of:checkAtLaunch) { enabled in if enabled {updates.check(); updates.checkLoaders()} else {UserDefaults.standard.set(false,forKey:"installFutureUpdates"); updates.loaderTags.removeAll(); updates.resetLoaderDates()} }
                         HStack {
                             Button(tr("Check updates and history")) {updates.check(); updates.checkLoaders(force:true)}.disabled(updates.checking || updates.downloading || updates.awaitingInstall)
                             Spacer()
