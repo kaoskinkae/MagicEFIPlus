@@ -75,3 +75,7 @@
 "Skip this version" = "Пропустить версию";
 "Remind me later" = "Напомнить позже";
 "Install update" = "Установить обновление";
+"Spotlight is using this EFI" = "Spotlight использует этот раздел EFI";
+"Wait for Spotlight" = "Подождите несколько секунд и повторите попытку. MagicEFI Plus не будет принудительно отключать раздел.";
+"Retry unmount" = "Повторить";
+"Leave mounted" = "Оставить подключённым";

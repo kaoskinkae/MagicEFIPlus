@@ -75,3 +75,7 @@
 "Skip this version" = "Skip this version";
 "Remind me later" = "Remind me later";
 "Install update" = "Install update";
+"Spotlight is using this EFI" = "Spotlight is using this EFI";
+"Wait for Spotlight" = "Wait a few seconds and try again. MagicEFI Plus will not force an unmount.";
+"Retry unmount" = "Retry unmount";
+"Leave mounted" = "Leave mounted";

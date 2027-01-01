@@ -113,6 +113,12 @@ struct DiskError: LocalizedError {
     init(_ text: String) { errorDescription = text }
 }
 enum Disks {
+    static func spotlightBlockedUnmount(_ reason:String) -> Bool {
+        let line = reason.lowercased().components(separatedBy:"dissenter parent").first ?? ""
+        return line.contains("failed to unmount") && line.contains("dissented by pid") &&
+            line.range(of:#"/(mds_stores|mds|mdworker|mdworker_shared)\)"#,options:.regularExpression) != nil
+    }
+
     static func run(_ args: [String], admin: Bool = false) throws -> Data {
         if admin { return try privileged("/usr/sbin/diskutil " + args.joined(separator:" ")) }
         return try execute(args,admin:false)
@@ -430,7 +436,7 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.23"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.24"
     static let build = Int(Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "") ?? 0
     static let display = installed + " (" + String(build) + ")"
     struct Release: Decodable {
@@ -737,6 +743,9 @@ private struct LoaderDot: View {
         let spanish = Languages.index(UserDefaults.standard.string(forKey:"language") ?? "auto") == Languages.index("es")
         let changes:[String]
         switch (item.tag_name,item.package?.build(for:item.tag_name)) {
+        case ("v0.8.24",40):
+            changes = spanish ? ["El aviso identifica la EFI que Spotlight está usando.", "Puedes reintentar el desmontaje sin forzarlo o dejar la EFI montada."] :
+                ["The alert identifies the EFI in use by Spotlight.", "Retry a normal unmount or leave the EFI mounted."]
         case ("v0.8.23",39):
             changes = spanish ? ["Detección de OpenCore 1.0.9 X64 RELEASE oficial.", "Aviso naranja en la EFI montada si existe una versión estable más reciente. Sin descargas de OpenCore."] :
                 ["Recognizes the official OpenCore 1.0.9 X64 RELEASE binary.", "Orange notice on mounted EFIs when a newer stable version is available. No OpenCore downloads."]
@@ -1108,10 +1117,15 @@ struct MainView: View {
         busy = true
         if drive != nil || !pending { message = "" }
         Task {
+            var retryUnmount: Drive?
             defer {
                 busy = false
                 watcher.ready = true
-                if pending { pending = false; refresh() }
+                if let retryUnmount {
+                    pending = false
+                    // Re-enter toggle through validated() with the original mounted drive.
+                    refresh(retryUnmount)
+                } else if pending { pending = false; refresh() }
                 updates.endDiskOperation()
             }
             bootUUID = BootSource.read()
@@ -1130,13 +1144,22 @@ struct MainView: View {
                 }
             } catch {
                 message = error.localizedDescription
-                if drive != nil {
+                if let drive {
                     pending = true
                     let alert = NSAlert()
                     alert.alertStyle = .warning
+                    let spotlight = drive.mounted && Disks.spotlightBlockedUnmount(message)
+                    if spotlight {
+                        message = "Spotlight is using this EFI"
+                        alert.informativeText = drive.model + " · " + drive.id + "\n\n" + tr("Wait for Spotlight")
+                        alert.addButton(withTitle:tr("Retry unmount"))
+                        alert.addButton(withTitle:tr("Leave mounted")).keyEquivalent = "\u{1b}"
+                    }
                     alert.messageText = tr(message)
                     NSApp.activate(ignoringOtherApps:true)
-                    alert.runModal()
+                    if alert.runModal() == .alertFirstButtonReturn && spotlight {
+                        retryUnmount = drive
+                    }
                 }
             }
         }
@@ -1699,6 +1722,10 @@ private struct DesktopCredits: View {
             exit(0)
         }
         if CommandLine.arguments.contains("--test-menu") {
+            let blocked = "7:75: execution error: Volume EFI on disk0s1 failed to unmount: dissented by PID 410 (/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores)\nDissenter parent PPID 1 (/sbin/launchd) (1)"
+            guard Disks.spotlightBlockedUnmount(blocked),
+                  !Disks.spotlightBlockedUnmount(blocked.replacingOccurrences(of:"mds_stores",with:"Finder")),
+                  !Disks.spotlightBlockedUnmount("Volume EFI on disk3s1 failed to unmount") else { exit(1) }
             let start = ContinuousClock.Instant.now
             var state = SettingsReturn()
             for ms in [0, 9999, 10000, 10001] {

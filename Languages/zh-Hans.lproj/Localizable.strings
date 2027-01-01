@@ -75,3 +75,7 @@
 "Skip this version" = "跳过此版本";
 "Remind me later" = "稍后提醒";
 "Install update" = "安装更新";
+"Spotlight is using this EFI" = "Spotlight 正在使用此 EFI";
+"Wait for Spotlight" = "请稍等几秒再重试。MagicEFI Plus 不会强制卸载。";
+"Retry unmount" = "重试卸载";
+"Leave mounted" = "保持挂载";

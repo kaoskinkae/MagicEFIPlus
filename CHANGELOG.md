@@ -1,5 +1,11 @@
 # MagicEFI Plus release notes
 
+## 0.8.24 — Retry an EFI unmount blocked by Spotlight
+
+- A localized alert identifies the affected drive when macOS reports a Spotlight process blocking the unmount.
+- Choose Retry unmount or Leave mounted. Each retry checks the device identifier, partition UUID and mount point before requesting a normal unmount.
+- The retry does not stop Spotlight or change indexing settings.
+
 ## 0.8.23 — OpenCore 1.0.9 X64 detection
 
 - Recognize the official OpenCore 1.0.9 X64 RELEASE binary on mounted EFI partitions.

@@ -2,13 +2,13 @@
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · **🇨🇳 简体中文**
 
-# MagicEFI Plus 0.8.23
+# MagicEFI Plus 0.8.24
 
 从 macOS 菜单栏管理内置磁盘和 USB 设备上的 EFI 分区。
 
-[![下载通用版应用](Screenshots/Download-zh-Hans.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.23/MagicEFIPlus-0.8.23-build39-Universal.zip)
+[![下载通用版应用](Screenshots/Download-zh-Hans.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.24/MagicEFIPlus-0.8.24-build40-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.23/MagicEFIPlus-0.8.23-Source.zip) · [更新日志](CHANGELOG.md) · [报告问题](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.24/MagicEFIPlus-0.8.24-Source.zip) · [更新日志](CHANGELOG.md) · [报告问题](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
 **[EFI 挂载工具对比 →](COMPARISON.zh-Hans.md)**
 

@@ -2,15 +2,17 @@
 
 **🇬🇧 English** · [🇪🇸 Español](README.es.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇵🇹 Português](README.pt.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
-# MagicEFI Plus 0.8.23
+# MagicEFI Plus 0.8.24
 
 Manage internal and USB EFI partitions from the macOS menu bar.
 
-[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.23/MagicEFIPlus-0.8.23-build39-Universal.zip)
+[![Download the universal app](Screenshots/Download-en.svg)](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.24/MagicEFIPlus-0.8.24-build40-Universal.zip)
 
-[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.23/MagicEFIPlus-0.8.23-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
+[Xcode](https://github.com/kaoskinkae/MagicEFIPlus/releases/download/v0.8.24/MagicEFIPlus-0.8.24-Source.zip) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/kaoskinkae/MagicEFIPlus/issues/new) · [InsanelyMac](https://www.insanelymac.com/forum/topic/363532-magicefi-plus-086-%E2%80%93-efi-partitions-in-the-macos-menu-bar/)
 
-**New in 0.8.23** · MagicEFI Plus recognizes the official OpenCore 1.0.9 X64 RELEASE binary. An orange notice appears on a mounted EFI only when a newer stable OpenCore version is available. MagicEFI Plus does not download or install OpenCore.
+**New in 0.8.24** · When Spotlight blocks an EFI unmount, the alert identifies the drive. Choose **Retry unmount** after a few seconds or **Leave mounted**. MagicEFI Plus checks the partition again before retrying and never forces an unmount.
+
+MagicEFI Plus recognizes the official OpenCore 1.0.9 X64 RELEASE binary. An orange notice appears on a mounted EFI only when a newer stable OpenCore version is available. MagicEFI Plus does not download or install OpenCore.
 
 Open **Updates and history** in Settings to review changes by version, skip a build, ask for a reminder in 24 hours or install now. Automatic installation of future updates is optional.
 

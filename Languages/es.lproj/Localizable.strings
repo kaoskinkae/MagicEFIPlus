@@ -75,3 +75,7 @@
 "Skip this version" = "No instalar esta versión";
 "Remind me later" = "Recordármelo";
 "Install update" = "Instalar actualización";
+"Spotlight is using this EFI" = "Spotlight está usando esta EFI";
+"Wait for Spotlight" = "Espera unos segundos y vuelve a intentarlo. MagicEFI Plus no forzará el desmontaje.";
+"Retry unmount" = "Reintentar desmontaje";
+"Leave mounted" = "Dejar montada";
