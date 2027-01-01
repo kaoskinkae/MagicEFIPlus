@@ -430,7 +430,7 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.22"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.23"
     static let build = Int(Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "") ?? 0
     static let display = installed + " (" + String(build) + ")"
     struct Release: Decodable {
@@ -737,6 +737,9 @@ private struct LoaderDot: View {
         let spanish = Languages.index(UserDefaults.standard.string(forKey:"language") ?? "auto") == Languages.index("es")
         let changes:[String]
         switch (item.tag_name,item.package?.build(for:item.tag_name)) {
+        case ("v0.8.23",39):
+            changes = spanish ? ["Detección de OpenCore 1.0.9 X64 RELEASE oficial.", "Aviso naranja en la EFI montada si existe una versión estable más reciente. Sin descargas de OpenCore."] :
+                ["Recognizes the official OpenCore 1.0.9 X64 RELEASE binary.", "Orange notice on mounted EFIs when a newer stable version is available. No OpenCore downloads."]
         case ("v0.8.22",38):
             changes = spanish ? ["Nueva ventana con historial de versiones y novedades.", "Puedes omitir esta versión, aplazar el aviso 24 horas o instalar ahora.", "Instalación automática opcional para futuras actualizaciones."] :
                 ["New update window with release history.", "Skip this build, get a reminder in 24 hours or install now.", "Optional automatic installation for future updates."]
@@ -1001,8 +1004,13 @@ struct MainView: View {
         favorites = ids.sorted().joined(separator:",")
     }
     var ordered:[Drive] { drives.filter(favorite) + drives.filter { !favorite($0) } }
+    private func newerOpenCore(_ d:Drive) -> String? {
+        guard d.mounted, let tag = updates.loaderTags[.oc],
+              LoaderRelease.oc.newer(tag,than:d.contents.loaders) else { return nil }
+        return tag
+    }
     func height(_ d:Drive) -> CGFloat {
-        (descriptions ? 62 : 54) + (d.contents.total > 0 ? 17 : 0)
+        (descriptions ? 62 : 54) + (d.contents.total > 0 ? 17 : 0) + (newerOpenCore(d) == nil ? 0 : 18)
     }
     func information(_ d:Drive) {
         let alert = NSAlert()
@@ -1113,6 +1121,9 @@ struct MainView: View {
                     // Publish once, after APFS detection confirms the active macOS icon.
                     return try Disks.scan(descriptions:detailed)
                 }.value
+                if checkAtLaunch && drives.contains(where: { $0.mounted && $0.oc }) {
+                    updates.checkLoaders()
+                }
                 if let drive, !drive.mounted, openAfterMount,
                    let mounted = drives.first(where: {$0.uuid == drive.uuid && $0.id == drive.id && $0.mounted}) {
                     NSWorkspace.shared.open(URL(fileURLWithPath:mounted.mount))
@@ -1145,7 +1156,7 @@ struct MainView: View {
     }
     @ViewBuilder private func loaderIndicators(_ d: Drive) -> some View {
         let labels = d.mounted ? d.contents.loaders : [d.previousLoader]
-        ForEach(LoaderRelease.allCases,id: \.self) { loader in
+        ForEach([LoaderRelease.clover],id: \.self) { loader in
             if let tag = updates.loaderTags[loader], loader.newer(tag,than:labels) {
                 LoaderDot(title:tr("Update available")+" · "+loader.rawValue+" "+tag,url:loader.page)
             }
@@ -1184,6 +1195,11 @@ struct MainView: View {
                         Text(tr(d.mounted ? "Mounted" : "Not mounted")).foregroundStyle(.secondary)
                     }
                 }.font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.8)
+                if let version = newerOpenCore(d) {
+                    Label("OpenCore "+version+" · "+tr("Update available"),systemImage:"arrow.up.circle.fill")
+                        .foregroundStyle(.orange).font(.system(size:10,weight:.semibold))
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                }
                 if d.contents.total > 0 {
                     HStack(spacing:5) {
                         ProgressView(value:d.contents.used).progressViewStyle(.linear)
@@ -1617,7 +1633,9 @@ private struct DesktopCredits: View {
             exit(0)
         }
         if CommandLine.arguments.contains("--test-loader-updates") {
-            guard LoaderRelease.oc.newer("1.0.10",than:["OpenCore 1.0.8"]),
+            guard LoaderRelease.oc.newer("1.0.9",than:["OpenCore 1.0.8"]),
+                  !LoaderRelease.oc.newer("1.0.9",than:["OpenCore 1.0.9"]),
+                  LoaderRelease.oc.newer("1.0.10",than:["OpenCore 1.0.8"]),
                   !LoaderRelease.oc.newer("1.0.8",than:["OpenCore 1.0.8"]),
                   !LoaderRelease.oc.newer("1.0.9-beta",than:["OpenCore 1.0.8"]),
                   !LoaderRelease.oc.newer("1.0.9",than:["OpenCore"]),

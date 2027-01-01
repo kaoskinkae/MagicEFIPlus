@@ -1,5 +1,11 @@
 # MagicEFI Plus release notes
 
+## 0.8.23 — OpenCore 1.0.9 X64 detection
+
+- Recognize the official OpenCore 1.0.9 X64 RELEASE binary on mounted EFI partitions.
+- Show a non-interactive orange notice only when a newer stable OpenCore version is available. Unknown builds keep the plain OpenCore label.
+- No OpenCore downloads, installation or changes to boot files.
+
 ## 0.8.22 — Redesigned update window
 
 - Compare installed and available builds above a scrollable history of changes.

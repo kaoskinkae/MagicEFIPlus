@@ -6,6 +6,7 @@ struct EFIContents {
     static let distributions = ["arch":"Arch-blue","archlinux":"Arch-blue","debian":"Debian-red","fedora":"Fedora-blue","linuxmint":"Mint-green","mint":"Mint-green","ubuntu":"Ubuntu-orange"]
     // Official X64 RELEASE OpenCore.efi binaries. Unknown builds keep the plain name.
     static let versions = [
+        "504ebfd4052cbfa7c9737dfabb4a6b89dbc70331c0322b1adda6c4bd61bcb44d":"1.0.9",
         "a78f699080543456c29551134b78f1bb59f69ec38bc94b59b3c04bb5f28bdd12":"1.0.5",
         "0a51419dda3f4555e4c472adc480a91310622194e1fdef3db536acf1ccb75ffe":"1.0.6",
         "8e83a3dd984a4196c1fd9e40d75a6550111a959e44c0668bd9e08098bf0a1ae6":"1.0.7",
