@@ -79,3 +79,7 @@
 "Wait for Spotlight" = "Warte einige Sekunden und versuche es erneut. MagicEFI Plus erzwingt das Aushängen nicht.";
 "Retry unmount" = "Erneut aushängen";
 "Leave mounted" = "Eingebunden lassen";
+"EFI mount history" = "EFI-Mountverlauf";
+"Mounted read-only" = "Schreibgeschützt aktiviert";
+"Unmounted" = "Deaktiviert";
+"No operations recorded yet." = "Noch keine Vorgänge aufgezeichnet.";

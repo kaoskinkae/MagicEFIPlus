@@ -87,6 +87,30 @@ final class DiskWatcher: ObservableObject {
     deinit {stop()}
 }
 
+struct EFIHistory {
+    enum Action: String, Codable {
+        case mount = "Mounted"
+        case readOnly = "Mounted read-only"
+        case unmount = "Unmounted"
+    }
+    struct Entry: Codable {
+        let date: Date
+        let action: Action
+    }
+    let defaults: UserDefaults
+    init(_ defaults: UserDefaults = .standard) { self.defaults = defaults }
+    func entries(_ uuid: UUID) -> [Entry] {
+        guard let data = defaults.data(forKey: "efiHistory." + uuid.uuidString) else { return [] }
+        return (try? PropertyListDecoder().decode([Entry].self, from: data)) ?? []
+    }
+    func record(_ uuid: UUID, _ action: Action) {
+        let recent = [Entry(date: Date(), action: action)] + entries(uuid).prefix(99)
+        if let data = try? PropertyListEncoder().encode(Array(recent)) {
+            defaults.set(data, forKey: "efiHistory." + uuid.uuidString)
+        }
+    }
+}
+
 struct Drive: Identifiable {
     let id, model, mount, uuid: String
     let external: Bool
@@ -376,6 +400,7 @@ enum Disks {
     }
     static func toggle(_ d:Drive, readOnly:Bool, protect:Bool) throws {
         let current = try validated(d)
+        let uuid = UUID(uuidString: current.uuid)
         if current.mounted {
             // Target only the selected partition. Never force or eject the whole drive.
             _ = try run(["unmount",current.id],admin:true)
@@ -386,10 +411,15 @@ enum Disks {
         } else if protect && !readOnly {
             let result = try privileged(protectedMount(current))
             if String(decoding:result,as:UTF8.self).contains("MAGIC_EFI_SPOTLIGHT_FAILED") {
+                // Mount succeeded even though the indexing exclusion failed.
+                if let uuid { EFIHistory().record(uuid, .mount) }
                 throw DiskError("Mounted without Spotlight protection")
             }
         } else {
             _ = try run(readOnly ? ["mount","readOnly",current.id] : ["mount",current.id],admin:true)
+        }
+        if let uuid {
+            EFIHistory().record(uuid, current.mounted ? .unmount : (readOnly ? .readOnly : .mount))
         }
     }
 }
@@ -439,7 +469,7 @@ enum DirectUpdate {
 }
 
 enum ReleaseCheck {
-    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.24"
+    static let installed = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.8.25"
     static let build = Int(Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "") ?? 0
     static let display = installed + " (" + String(build) + ")"
     struct Release: Decodable {
@@ -746,6 +776,9 @@ private struct LoaderDot: View {
         let spanish = Languages.index(UserDefaults.standard.string(forKey:"language") ?? "auto") == Languages.index("es")
         let changes:[String]
         switch (item.tag_name,item.package?.build(for:item.tag_name)) {
+        case ("v0.8.25",41):
+            changes = spanish ? ["Haz clic derecho en el disco para ver el historial de esta EFI.", "Se guardan en el Mac los últimos 100 montajes, montajes en solo lectura y desmontajes con fecha y hora."] :
+                ["Right-click a drive to view its EFI mount history.", "The last 100 mounts, read-only mounts and unmounts are saved locally with dates and times."]
         case ("v0.8.24",40):
             changes = spanish ? ["El aviso identifica la EFI que Spotlight está usando.", "Puedes reintentar el desmontaje sin forzarlo o dejar la EFI montada."] :
                 ["The alert identifies the EFI in use by Spotlight.", "Retry a normal unmount or leave the EFI mounted."]
@@ -1024,6 +1057,30 @@ struct MainView: View {
     func height(_ d:Drive) -> CGFloat {
         (descriptions ? 62 : 54) + (d.contents.total > 0 ? 17 : 0) + (newerOpenCore(d) == nil ? 0 : 18)
     }
+    func showHistory(_ d: Drive) {
+        guard let uuid = UUID(uuidString: d.uuid) else { return }
+        let entries = EFIHistory().entries(uuid)
+        let alert = NSAlert()
+        alert.messageText = tr("EFI mount history")
+        alert.informativeText = d.model + " · " + d.id
+        if entries.isEmpty {
+            alert.informativeText += "\n\n" + tr("No operations recorded yet.")
+        } else {
+            let scroll = NSTextView.scrollableTextView()
+            scroll.frame = NSRect(x: 0, y: 0, width: 430, height: min(280, 20 + 26 * entries.count))
+            if let text = scroll.documentView as? NSTextView {
+                text.isEditable = false
+                text.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
+                text.textContainerInset = NSSize(width: 6, height: 6)
+                text.string = entries.map {
+                    $0.date.formatted(date: .numeric, time: .standard) + "     " + tr($0.action.rawValue)
+                }.joined(separator: "\n\n")
+            }
+            alert.accessoryView = scroll
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
+    }
     func information(_ d:Drive) {
         let alert = NSAlert()
         alert.messageText = d.model
@@ -1097,6 +1154,9 @@ struct MainView: View {
             Button(tr("Mount read-only")) {refresh(d,readOnly:true)}
         }
         Divider()
+        Button { showHistory(d) } label: {
+            Label(tr("EFI mount history"), systemImage: "clock.arrow.circlepath")
+        }.disabled(UUID(uuidString: d.uuid) == nil)
         Button(tr("Disk information")) {information(d)}
         Button(tr("Copy disk identifier")) {
             NSPasteboard.general.clearContents()
@@ -1727,6 +1787,21 @@ private struct DesktopCredits: View {
             exit(0)
         }
         if CommandLine.arguments.contains("--test-menu") {
+            let suite = "MagicEFIPlus.history.tests." + UUID().uuidString
+            guard let store = UserDefaults(suiteName: suite) else { exit(1) }
+            let history = EFIHistory(store), a = UUID(), b = UUID()
+            for _ in 0..<50 {
+                history.record(a, .mount)
+                history.record(a, .unmount)
+            }
+            history.record(a, .readOnly)
+            history.record(b, .mount)
+            let saved = EFIHistory(store).entries(a)
+            guard saved.count == 100, saved.prefix(3).map(\.action) == [.readOnly, .unmount, .mount],
+                  saved[0].date >= saved[1].date, history.entries(b).map(\.action) == [.mount],
+                  history.entries(UUID()).isEmpty else { exit(1) }
+            store.removePersistentDomain(forName: suite)
+            print("PASS: EFI history, isolation, timestamps, order and limit")
             let blocked = "7:75: execution error: Volume EFI on disk0s1 failed to unmount: dissented by PID 410 (/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores)\nDissenter parent PPID 1 (/sbin/launchd) (1)"
             guard Disks.spotlightBlockedUnmount(blocked),
                   !Disks.spotlightBlockedUnmount(blocked.replacingOccurrences(of:"mds_stores",with:"Finder")),

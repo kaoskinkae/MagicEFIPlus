@@ -79,3 +79,7 @@
 "Wait for Spotlight" = "Attendi qualche secondo e riprova. MagicEFI Plus non forzerà lo smontaggio.";
 "Retry unmount" = "Riprova";
 "Leave mounted" = "Lascia montata";
+"EFI mount history" = "Cronologia dei montaggi EFI";
+"Mounted read-only" = "Montata in sola lettura";
+"Unmounted" = "Smontata";
+"No operations recorded yet." = "Nessuna operazione registrata.";

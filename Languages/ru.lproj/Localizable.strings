@@ -79,3 +79,7 @@
 "Wait for Spotlight" = "Подождите несколько секунд и повторите попытку. MagicEFI Plus не будет принудительно отключать раздел.";
 "Retry unmount" = "Повторить";
 "Leave mounted" = "Оставить подключённым";
+"EFI mount history" = "История монтирования EFI";
+"Mounted read-only" = "Только для чтения";
+"Unmounted" = "Размонтировано";
+"No operations recorded yet." = "Операций пока нет.";

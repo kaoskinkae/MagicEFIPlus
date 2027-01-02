@@ -1,5 +1,11 @@
 # MagicEFI Plus release notes
 
+## 0.8.25 — EFI mount history
+
+- Right-click a drive and choose **EFI mount history** to see mounts, read-only mounts and unmounts with dates and times, newest first.
+- MagicEFI Plus keeps the last 100 operations per EFI partition on your Mac. Nothing is written to the EFI for history.
+- Recording starts with this update and covers operations performed in MagicEFI Plus. Cancelled requests and failed disk operations are excluded.
+
 ## 0.8.24 — Retry an EFI unmount blocked by Spotlight
 
 - A localized alert identifies the affected drive when macOS reports a Spotlight process blocking the unmount.

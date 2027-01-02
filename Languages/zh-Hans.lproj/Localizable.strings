@@ -79,3 +79,7 @@
 "Wait for Spotlight" = "请稍等几秒再重试。MagicEFI Plus 不会强制卸载。";
 "Retry unmount" = "重试卸载";
 "Leave mounted" = "保持挂载";
+"EFI mount history" = "EFI 挂载历史";
+"Mounted read-only" = "已只读挂载";
+"Unmounted" = "已卸载";
+"No operations recorded yet." = "暂无操作记录。";
