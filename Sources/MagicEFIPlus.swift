@@ -137,6 +137,9 @@ enum Disks {
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         guard p.terminationStatus == 0 else {
+            if admin && String(decoding:data,as:UTF8.self).trimmingCharacters(in:.whitespacesAndNewlines).hasSuffix("(-128)") {
+                throw CancellationError()
+            }
             let reason = String(decoding:data.prefix(500),as:UTF8.self).trimmingCharacters(in:.whitespacesAndNewlines)
             throw DiskError(admin && !reason.isEmpty ? reason : "The disk operation failed or was canceled.")
         }
@@ -1142,6 +1145,8 @@ struct MainView: View {
                    let mounted = drives.first(where: {$0.uuid == drive.uuid && $0.id == drive.id && $0.mounted}) {
                     NSWorkspace.shared.open(URL(fileURLWithPath:mounted.mount))
                 }
+            } catch is CancellationError {
+                return
             } catch {
                 message = error.localizedDescription
                 if let drive {
@@ -1276,7 +1281,7 @@ struct MainView: View {
             Text(tr(role)).foregroundStyle(.secondary)
             Spacer(minLength:4)
             if let url { externalLink(name,url) }
-            else { Text(verbatim:name).fontWeight(.semibold) }
+            else { Text(verbatim:name).fontWeight(.semibold).foregroundStyle(.secondary) }
         }.font(.system(size:12)).lineLimit(1).minimumScaleFactor(0.75)
     }
     var about: some View {
