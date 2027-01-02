@@ -1261,7 +1261,6 @@ struct MainView: View {
     private static let profileURL = URL(string:"https://github.com/kaoskinkae")!
     private static let projectURL = URL(string:"https://github.com/kaoskinkae/MagicEFIPlus")!
     private static let iconsURL = URL(string:"https://github.com/kgp-macPro/Tahoe-Drive-Icons-Pack")!
-    private static let originalURL = URL(string:"https://plvxt.github.io/magicefi/")!
 
     func externalLink(_ title:String, _ url:URL) -> some View {
         Link(destination:url) {
@@ -1272,11 +1271,12 @@ struct MainView: View {
         }.help(url.absoluteString)
     }
 
-    func credit(_ role:String,_ name:String,_ url:URL) -> some View {
+    func credit(_ role:String,_ name:String,_ url:URL? = nil) -> some View {
         HStack {
             Text(tr(role)).foregroundStyle(.secondary)
             Spacer(minLength:4)
-            externalLink(name,url)
+            if let url { externalLink(name,url) }
+            else { Text(verbatim:name).fontWeight(.semibold) }
         }.font(.system(size:12)).lineLimit(1).minimumScaleFactor(0.75)
     }
     var about: some View {
@@ -1289,7 +1289,7 @@ struct MainView: View {
             Text("MagicEFI Plus · "+ReleaseCheck.installed).font(.headline)
             Text(architecture)
             VStack(spacing:6) {
-                credit("Original MagicEFI creator","plvxt",Self.originalURL)
+                credit("Original MagicEFI creator","plvxt")
                 credit("Drive icons","KGP (kgp-macPro)",Self.iconsURL)
                 credit("MagicEFI Plus creator","kaoskinkae",Self.projectURL)
             }
